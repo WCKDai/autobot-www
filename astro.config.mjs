@@ -1,4 +1,7 @@
 import { defineConfig } from 'astro/config';
+import { fileURLToPath } from 'node:url';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 
 const KEY = process.env.SITE_KEY || 'autobot';
 
@@ -18,6 +21,11 @@ if (!ORIGIN[KEY]) {
   throw new Error(`SITE_KEY must be one of ${Object.keys(ORIGIN).join(', ')} (got "${KEY}")`);
 }
 
+// shadcn/ui (React, Tailwind CSS) is for the Omnie sites only. Every other build swaps the Omnie view for an empty
+// one, so neither Tailwind's preflight nor React nor the view's styles reach its pages.
+const OMNIE = KEY === 'omnie' || KEY === 'omnie-dk';
+const omnieOff = fileURLToPath(new URL('./src/views/OmnieOff.astro', import.meta.url));
+
 export default defineConfig({
   site: ORIGIN[KEY],
   outDir: `./dist/${KEY}`,
@@ -27,7 +35,10 @@ export default defineConfig({
   },
   compressHTML: true,
   devToolbar: { enabled: false },
+  integrations: OMNIE ? [react()] : [],
   vite: {
+    plugins: OMNIE ? [tailwindcss()] : [],
+    resolve: { alias: OMNIE ? [] : [{ find: /^.*\/views\/OmnieLab\.astro$/, replacement: omnieOff }] },
     build: {
       assetsInlineLimit: 2048,
     },

@@ -70,7 +70,11 @@ try {
           if (shots) await page.screenshot({ path: resolve(shots, `${site.name}-${name}.png`) });
           if (metrics.scroll !== width) console.error(await page.evaluate(() => [...document.querySelectorAll('.path-layout,.path-menu,.verify-layout,.verify-layout > *,.handoff,.terminal,.section,.machine-grid,.section-head,.hero,.skill-toolbar,.phase-grid')].map((element) => ({ node: element.className, width: element.getBoundingClientRect().width, right: element.getBoundingClientRect().right, overflow: getComputedStyle(element).overflowX })).filter((value) => value.right > innerWidth)));
           assert.equal(metrics.scroll, width, `${site.name}/${name}: horizontal overflow ${JSON.stringify(metrics.overflow)}`);
-          assert(metrics.font.includes('JetBrains Mono'), `${site.name}: wrong family typography`);
+          if (site.brandKey === 'omnie') {
+            // The Omnie homepage is shadcn/ui: Inter for reading, the family's mono for its labels.
+            assert(metrics.font.startsWith('Inter'), `${site.name}: wrong Omnie typography`);
+            assert(await page.evaluate(() => [...document.querySelectorAll('main *')].some(element => getComputedStyle(element).fontFamily.startsWith('"JetBrains Mono"'))), `${site.name}: labels lost the family mono`);
+          } else assert(metrics.font.includes('JetBrains Mono'), `${site.name}: wrong family typography`);
           if (site.brandKey === 'tinyrex') {
             assert.equal(await page.locator('h1').innerText(), 'tinyrex');
             assert.equal(await page.locator('script, canvas, img, video, button, input, form, section').count(), 0, 'Tinyrex stays minimal');

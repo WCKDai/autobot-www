@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -12,14 +13,51 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
     assert.match(html, new RegExp(`rel="canonical" href="https://${domain}/"`));
     assert.match(html, /Omnie Connect/);
     assert.match(html, /e-conomic/);
-    assert.match(html, /id="reports"/);
+    assert.match(html, /id="project"/);
+    assert.match(html, /id="connect"/);
+    assert.match(html, /id="how-it-works"/);
     assert.match(html, /data-report-example/);
+    assert.match(html, /Omnie Project/);
+    assert.match(html, /href="https:\/\/e-conomic\.omnie\.dk"/);
     assert.match(html, language === 'da' ? /fiktive data/ : /fictional data/);
     assert.match(html, language === 'da' ? /under udvikling/ : /in development/);
+    assert.match(html, language === 'da' ? /i pilot/ : /in pilot/);
+    assert.match(html, language === 'da' ? /Skriver aldrig/ : /Never writes/);
+    assert.match(html, language === 'da' ? /uden login/ : /no login/);
+    // The connector is live for the pilot: the page must not call it unbuilt, and must not offer a download.
+    assert.doesNotMatch(html, /being built|skal hente|connector-app|connector app|integrationshub|integration hub/i);
+    assert.doesNotMatch(html, /\.dmg|\.pkg|download now|hent nu|sign up|tilmeld/i);
+    assert.match(html, /<meta name="color-scheme" content="dark">/);
     for (const [lang, host] of [['da', 'omnie.dk'], ['en', 'omnie.sh'], ['x-default', 'omnie.sh']]) {
       assert.match(html, new RegExp(`hreflang="${lang}" href="https://${host}/"`));
     }
-    assert.doesNotMatch(html, /omnie-dev|github\.com\/wckdboy\/omnieconnect|App Store|<script|<form/);
+    assert.doesNotMatch(html, /omnie-dev|github\.com\/wckdboy\/omnieconnect|App Store|<form/);
+    // JavaScript only where the page needs it: the example's tabs and the FAQ, as first-party islands. The only
+    // script tags are Astro's two inline island bootstraps (allowed by the CSP's script-src), none with a source,
+    // and none of it reaches the network.
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    assert(scripts.length <= 2, `${scripts.length} script tags`);
+    for (const [, attrs, body] of scripts) {
+      assert.equal(attrs.trim(), '', 'no script tag loads from a URL');
+      assert.doesNotMatch(body, /fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/);
+    }
+    const islands = [...html.matchAll(/<astro-island\b[^>]*component-url="([^"]+)"[^>]*>/g)].map(match => match[0]);
+    assert.deepEqual(islands.map(island => island.match(/component-url="\/_astro\/(\w+)\./)?.[1]), ['ProjectExample', 'Faq']);
+    for (const island of islands) {
+      assert.match(island, /client="visible"/);
+      for (const [, url] of island.matchAll(/(?:component|renderer|before-hydration)-url="([^"]*)"/g)) assert(url === '' || url.startsWith('/_astro/'), url);
+    }
+    const js = (await readdir(new URL(`dist/${key}/_astro/`, root))).filter(file => file.endsWith('.js'));
+    let gzipped = 0;
+    for (const file of js) {
+      const source = await read(`dist/${key}/_astro/${file}`);
+      assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource/, file);
+      gzipped += gzipSync(source).length;
+    }
+    assert(gzipped < 100 * 1024, `JavaScript is ${Math.round(gzipped / 1024)} KB gzipped`);
+    // Every tab panel and every answer is in the HTML, so the page reads the same without JavaScript.
+    assert.match(html, /id="months-title"/);
+    assert.match(html, language === 'da' ? /Bemandingsplanen sendes aldrig/ : /the crew plan is never sent/);
     const manifest = JSON.parse(await read(`dist/${key}/site.webmanifest`));
     assert.equal(manifest.short_name, 'Omnie');
     assert.match(await read(`dist/${key}/robots.txt`), new RegExp(`https://${domain}/sitemap.xml`));
@@ -30,14 +68,53 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
   });
 }
 
-test('illustrative project totals reconcile with the account example', async () => {
+test('shadcn/ui, React and Tailwind stay on the Omnie sites', async () => {
+  for (const key of ['autobot', 'invincible', 'sovware', 'wckd', 'nightfall', 'tinyrex', 'trigon']) {
+    const html = await read(`dist/${key}/index.html`);
+    assert.doesNotMatch(html, /astro-island|data-slot=|class="dark"/, key);
+    const css = (await readdir(new URL(`dist/${key}/_astro/`, root)).catch(() => [])).filter(file => file.endsWith('.css'));
+    for (const file of css) assert.doesNotMatch(await read(`dist/${key}/_astro/${file}`), /tailwindcss|--color-background|data-slot/, `${key} ${file}`);
+    assert.equal((await readdir(new URL(`dist/${key}/_astro/`, root)).catch(() => [])).filter(file => file.endsWith('.js')).length, 0, `${key} ships no island JavaScript`);
+  }
+});
+
+test('the Omnie curl is the octopus arm in every generated asset', async () => {
+  const curl = JSON.parse(await read('brand/kit.json')).brands.omnie.symbol.curl;
+  assert.match(curl.viewBox, /^0 0 \d+ \d+$/);
+  for (const file of ['curl-paper.svg', 'curl-ink.svg']) assert((await read(`public/brand/omnie/${file}`)).includes(curl.d), file);
+  for (const key of ['omnie', 'omnie-dk']) assert((await read(`dist/${key}/index.html`)).includes(curl.d), `${key} draws the curl`);
+});
+
+test('the fictional project example adds up', async () => {
   const data = JSON.parse(await read('src/data/omnie-report.json'));
-  const revenue = data.projects.reduce((sum, project) => sum + project.revenue, 0);
-  const costs = data.projects.reduce((sum, project) => sum + project.costs, 0);
-  assert.equal(revenue, data.accounts.revenue);
-  assert.equal(costs, data.accounts.materials + data.accounts.labour);
-  assert.equal(revenue - costs, 58200);
   assert.equal(data.fictional, true);
+  const project = data.projects.find(item => item.id === data.project.id);
+  assert(project, 'the shown project is in the project list');
+  const booked = Object.values(data.project.costTypes).reduce((sum, value) => sum + value, 0);
+  assert.equal(booked, 1312400);
+  assert.equal(data.project.months.reduce((sum, month) => sum + month.booked, 0), booked, 'months add up to the booked cost');
+  assert.equal(data.project.months.reduce((sum, month) => sum + month.invoiced, 0), data.project.invoiced, 'months add up to the invoicing');
+  assert.equal(project.sold - project.forecastCost, 434000, 'expected result');
+  assert.equal(project.forecastCost - project.budget, data.project.overBudget.amount, 'the reason accounts for the whole gap');
+  assert(data.project.costTypes[data.project.overBudget.costType] > data.project.overBudget.amount);
+  for (const item of data.projects) assert(item.sold > item.budget && item.forecastCost > 0, item.id);
+});
+
+test('the Omnie mark is the vector octopus in every generated asset', async () => {
+  const kit = JSON.parse(await read('brand/kit.json'));
+  const symbol = kit.brands.omnie.symbol;
+  assert.match(symbol.viewBox, /^0 0 \d+ \d+$/);
+  for (const file of ['symbol-paper.svg', 'symbol-ink.svg', 'wordmark-paper.svg', 'wordmark-ink.svg', 'icon.svg', 'favicon.svg', 'og.svg']) {
+    const svg = await read(`public/brand/omnie/${file}`);
+    assert(svg.includes(symbol.d), `${file} draws the octopus`);
+    assert.doesNotMatch(svg, /<rect x=/, `${file} has no pixel cells`);
+  }
+  for (const key of ['omnie', 'omnie-dk']) {
+    const html = await read(`dist/${key}/index.html`);
+    assert(html.includes(symbol.d), `${key} header shows the octopus`);
+    const favicon = await read(`dist/${key}/favicon.svg`);
+    assert(favicon.includes(symbol.d) && favicon.includes(symbol.paper) && favicon.includes(symbol.ink), `${key} favicon`);
+  }
 });
 
 test('the directory does not advertise an unpublished connector as the earlier IDE', async () => {

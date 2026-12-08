@@ -38,7 +38,7 @@ version of the kit at `/brand/`; wckd.ai's home is the master kit.
 | Sovware | sovware.io | The production arm for the stack | `s` | grey `#6B6F73` (light `#B4B8BC` on ink) |
 | Autobot | autobot.sh | Private AI on your phone and your machine | `a` | deep purple `#4A1D96` (light `#9F7AEA` on ink) |
 | Invincible | invincible.sh | AI gateway and decentralized compute | `i` | bright gold `#A86F00` (light `#FFC020` on ink) |
-| Omnie | omnie.sh / omnie.dk | App and data connections; e-conomic reporting first | `o` | phthalo green `#0B5D45` (light `#2FB98A` on ink) |
+| Omnie | omnie.sh / omnie.dk | Project overview for Danish contractors: budgets and e-conomic in one place | the octopus (vector, monochrome: `#0E0E10` on paper, `#F4F4F5` on ink) | phthalo green `#0B5D45` (light `#2FB98A` on ink) |
 | Nightfall | nightfall.sh | Archived CAD research; reference for PolyCore | `n` | archived grey `#8E8A84` (`#6E6A64` on ink) |
 | Niobium | niobium.sh | A pixel-art home for your AI team | `n.` (the n and its companion pixel) | archived grey `#85807A` (`#77726B` on ink) |
 | Polykrom | polykrom.app | Parametric CAD | `p` | electric lime `#CCFF00` (olive `#6E8600` on paper) |
@@ -67,6 +67,14 @@ the app icons (the symbol on white), the wordmarks' marks (the symbol before the
 JetBrains Mono), the favicons, and three rows of half blocks beside a terminal header.
 
 - Scale in whole pixels only; never smooth, round, outline or recolor.
+- One exception: Omnie's mark is the Omnie Project app icon's octopus, a vector `symbol` in
+  `brand/kit.json` (one flat path, its own paper and ink colors). `gen.py` draws every Omnie file
+  from it; the pixel `o` stays in the kit for terminals. Omnie's site is ink-first (dark in every
+  browser), and its phthalo signal is kept for status, not for the mark.
+- Omnie's one motif is the octopus's curl: one arm's tightening tip (`symbol.curl` in the kit,
+  `curl-paper.svg` and `curl-ink.svg`). Monochrome and sparing: section markers, the hero, quiet
+  accents and hover detail. The Omnie homepage is the family's one shadcn/ui page: zinc surfaces,
+  1 px borders and cards, Inter for reading and the mono for labels.
 - The symbol is the only ornament. No illustration, mascots, halftones, gradients or glows.
 
 ## Neutrals and states

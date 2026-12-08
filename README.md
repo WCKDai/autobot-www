@@ -104,25 +104,33 @@ Both workflows also run these checks. Browser checks use an installed Chrome/Chr
 all eight homepages, brand pages and manifest identities at desktop/mobile/320px/dark profiles.
 The previous implementation is recorded in [`docs/tinyrex-learning.md`](docs/tinyrex-learning.md).
 
-## Omnie: an integration hub, e-conomic first
+## Omnie: budgets and e-conomic in one overview
 
-`omnie.sh` is English (`pnpm build:omnie`, `dist/omnie`); `omnie.dk` is Danish
-(`pnpm build:omnie-dk`, `dist/omnie-dk`). Each has its own canonical origin, sitemap and
-deployment config. Reciprocal `hreflang` links connect the homepages. Both use the same Omnie
-brand; the shared brand guide remains English.
+`omnie.dk` is Danish and primary (`pnpm build:omnie-dk`, `dist/omnie-dk`); `omnie.sh` is English
+(`pnpm build:omnie`, `dist/omnie`). Each has its own canonical origin, sitemap and deployment
+config. Reciprocal `hreflang` links connect the homepages. Both use the same Omnie brand; the
+shared brand guide remains English.
 
-Omnie is becoming an integration hub for professional tools. The first integration is
-e-conomic → Omnie Connect → reports in Omnie. The connector app is intended to pull
-project/account data; Omnie is where it will be used to build reports. Read-only extraction comes
-first. Further integrations follow one at a time; write-back and replacing the accounting system
-are outside this phase. The earlier IDE/editing apps (Omnie Dev and others) are no longer
-developed as Omnie.
+Omnie is for Danish contractors (balcony, facade, elevator and installation firms). It brings their
+Budgetark spreadsheets and their e-conomic figures into one overview of every project. The flow is
+e-conomic → Omnie Connect → Omnie Project. Omnie Project is the desktop app for Mac, in pilot with
+a first customer and in development; the budget sheets and the crew plan stay on the user's computer,
+and Ask AI sends a project's figures only to the AI provider the user chose, when they ask and have
+consented (the crew plan is never sent). Omnie
+Connect (https://e-conomic.omnie.dk) is the bridge: a company connects its e-conomic agreement from
+inside Omnie Project through e-conomic's consent page; it only reads, reads only when asked, keeps
+no accounting data, and each organization has its own revocable access key. The earlier IDE/editing
+apps (Omnie Dev and others) are no longer developed as Omnie.
 
-The sites state **in development**. The examples use only `src/data/omnie-report.json`, an
-explicitly fictional dataset. They do not connect to e-conomic, collect credentials, process
-customer data or offer a public download. The examples show direction, not promised report
-availability, certification, accounting advice or a completed app. No signup or contact endpoint
-is invented.
+The site is ink-first and its mark is the app icon's octopus (`brand/kit.json` `symbol`, see
+`BRAND.md`); the octopus's curl (`symbol.curl`) is its one motif. The Omnie homepage alone is built
+with shadcn/ui (`components.json`, `src/components/ui/`) on Tailwind CSS v4 and React, in
+`src/views/OmnieLab.astro` and `src/layouts/Omnie.astro`. It renders on the server and hydrates only
+the project example's tabs and the FAQ (`client:visible`). `astro.config.mjs` loads React and
+Tailwind only for `SITE_KEY` omnie and omnie-dk and swaps the Omnie view for an empty one in every
+other build, so no other site gets its CSS or JavaScript. The project example uses only `src/data/omnie-report.json`, an explicitly fictional
+dataset. The site itself has no login, does not connect to e-conomic, collects no credentials,
+processes no customer data and offers no public download. No signup or contact endpoint is invented.
 
 Publication requires explicit approval. The existing `main` workflow can redeploy Autobot,
 Invincible, Sovware and WCKD; merging is therefore not a build-only operation.

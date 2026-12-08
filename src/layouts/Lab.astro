@@ -51,6 +51,11 @@ const accentInk = b.onInk;
 const canonical = new URL(path, Astro.site).href;
 const pageTitle = title ? `${title} — ${brand}` : meta.title;
 const ogImage = new URL(og, Astro.site).href;
+// An ink-first site (meta.theme 'ink', Omnie) is dark in every browser, on its mark's own ground; its vector mark
+// replaces the headline's pixel square. Inline here, so none of it reaches the shared stylesheet of other sites.
+const inkGround = meta.theme === 'ink' ? b.symbol?.paper ?? '#111111' : null;
+const inkInk = b.symbol?.ink ?? '#eeebe5';
+const inkTokens = `:root:root{color-scheme:dark;--paper:${inkGround};--wash:#141416;--ink:${inkInk};--muted:#ababb2;--rule:#232327;--rule-strong:#303036;--accent:${inkInk};--mark:${inkInk}}.brand__mark,.brand__mark svg{height:20px}h1::after{display:none}`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -62,9 +67,11 @@ const ogImage = new URL(og, Astro.site).href;
     <link rel="canonical" href={canonical} />
     {alternates.map(item => <link rel="alternate" hreflang={item.lang} href={item.href} />)}
     {noindex && <meta name="robots" content="noindex,nofollow" />}
+    {inkGround ? <><meta name="color-scheme" content="dark" /><meta name="theme-color" content={inkGround} /></> : <>
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+    </>}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={brand} />
     <meta property="og:title" content={pageTitle} />
@@ -78,6 +85,7 @@ const ogImage = new URL(og, Astro.site).href;
     <link rel="stylesheet" href="/lab.css" />
     <link rel="stylesheet" href="/brand/web.css" />
     <style is:inline set:html={`:root{--accent:${accentPaper};--accent-paper:${accentPaper};--accent-ink:${accentInk};--mark:${b.onPaper};--mark-paper:${b.onPaper};--mark-ink:${b.onInk}}@media (prefers-color-scheme: dark){:root{--accent:${accentInk};--mark:${b.onInk}}}`} />
+    {inkGround && <style is:inline set:html={inkTokens} />}
   </head>
   <body>
     <a class="skip" href="#main">{skipLabel}</a>

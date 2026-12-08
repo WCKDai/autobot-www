@@ -1,11 +1,26 @@
 {
   "fictional": true,
   "currency": "DKK",
-  "period": "2026-Q1",
+  "asOf": "2026-11",
   "projects": [
-    { "id": "01", "revenue": 98000, "costs": 64200 },
-    { "id": "02", "revenue": 63000, "costs": 46800 },
-    { "id": "03", "revenue": 23800, "costs": 15600 }
+    { "id": "01", "trade": "balcony", "sold": 2480000, "budget": 1984000, "forecastCost": 2046000 },
+    { "id": "02", "trade": "facade", "sold": 1360000, "budget": 1128800, "forecastCost": 1122000 },
+    { "id": "03", "trade": "elevator", "sold": 715000, "budget": 586300, "forecastCost": 586300 },
+    { "id": "04", "trade": "installation", "sold": 420000, "budget": 344400, "forecastCost": 379000 }
   ],
-  "accounts": { "revenue": 184800, "materials": 84000, "labour": 42600 }
+  "project": {
+    "id": "01",
+    "invoiced": 1240000,
+    "workDone": 57,
+    "costTypes": { "materials": 612300, "subcontract": 318000, "labour": 356600, "other": 25500 },
+    "overBudget": { "costType": "materials", "amount": 62000 },
+    "months": [
+      { "month": "2026-06", "booked": 96400, "invoiced": 0 },
+      { "month": "2026-07", "booked": 142000, "invoiced": 186000 },
+      { "month": "2026-08", "booked": 268500, "invoiced": 248000 },
+      { "month": "2026-09", "booked": 301200, "invoiced": 310000 },
+      { "month": "2026-10", "booked": 276800, "invoiced": 248000 },
+      { "month": "2026-11", "booked": 227500, "invoiced": 248000 }
+    ]
+  }
 }
