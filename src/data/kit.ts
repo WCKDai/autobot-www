@@ -10,7 +10,8 @@ export interface Brand {
   onPaper: string;
   text: string;
   /** A vector mark in place of the glyph (Omnie's octopus): one flat path and its own paper and ink colors. */
-  symbol?: { viewBox: string; d: string; paper: string; ink: string };
+  /** `curl`, when present, is the mark's motif (Omnie's arm-tip curl): one flat path in its own viewBox. */
+  symbol?: { viewBox: string; d: string; paper: string; ink: string; curl?: { viewBox: string; d: string } };
 }
 
 export const kit = kitData as typeof kitData & { brands: Record<string, Brand> };

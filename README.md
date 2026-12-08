@@ -114,14 +114,21 @@ shared brand guide remains English.
 Omnie is for Danish contractors (balcony, facade, elevator and installation firms). It brings their
 Budgetark spreadsheets and their e-conomic figures into one overview of every project. The flow is
 e-conomic → Omnie Connect → Omnie Project. Omnie Project is the desktop app for Mac, in pilot with
-a first customer and in development; budgets and the crew plan stay on the user's computer. Omnie
+a first customer and in development; the budget sheets and the crew plan stay on the user's computer,
+and Ask AI sends a project's figures only to the AI provider the user chose, when they ask and have
+consented (the crew plan is never sent). Omnie
 Connect (https://e-conomic.omnie.dk) is the bridge: a company connects its e-conomic agreement from
 inside Omnie Project through e-conomic's consent page; it only reads, reads only when asked, keeps
 no accounting data, and each organization has its own revocable access key. The earlier IDE/editing
 apps (Omnie Dev and others) are no longer developed as Omnie.
 
 The site is ink-first and its mark is the app icon's octopus (`brand/kit.json` `symbol`, see
-`BRAND.md`). The project example uses only `src/data/omnie-report.json`, an explicitly fictional
+`BRAND.md`); the octopus's curl (`symbol.curl`) is its one motif. The Omnie homepage alone is built
+with shadcn/ui (`components.json`, `src/components/ui/`) on Tailwind CSS v4 and React, in
+`src/views/OmnieLab.astro` and `src/layouts/Omnie.astro`. It renders on the server and hydrates only
+the project example's tabs and the FAQ (`client:visible`). `astro.config.mjs` loads React and
+Tailwind only for `SITE_KEY` omnie and omnie-dk and swaps the Omnie view for an empty one in every
+other build, so no other site gets its CSS or JavaScript. The project example uses only `src/data/omnie-report.json`, an explicitly fictional
 dataset. The site itself has no login, does not connect to e-conomic, collects no credentials,
 processes no customer data and offers no public download. No signup or contact endpoint is invented.
 

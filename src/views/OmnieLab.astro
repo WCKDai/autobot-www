@@ -1,8 +1,15 @@
 ---
-import Lab from '../layouts/Lab.astro';
+import Omnie from '../layouts/Omnie.astro';
 import { meta } from '../data/site';
-import { kit, symbolSvg } from '../data/kit';
 import report from '../data/omnie-report.json';
+import { Badge } from '../components/ui/badge';
+import { buttonVariants } from '../components/ui/button';
+import { Curl, Eyebrow, Octopus } from '../components/omnie/Mark';
+import { Connect, Features, Flow, Questions } from '../components/omnie/Sections';
+import ProjectExample, { type ExampleView } from '../components/omnie/ProjectExample';
+import Faq from '../components/omnie/Faq';
+import { Keep } from '../components/omnie/Keep';
+import { cn } from '../lib/utils';
 
 const da = meta.key === 'omnie-dk';
 const locale = da ? 'da-DK' : 'en-GB';
@@ -33,12 +40,13 @@ const t = da ? {
   costTypes: { materials: 'Materialer', subcontract: 'Underentreprise', labour: 'Løn', other: 'Øvrige' } as Record<string, string>,
   card: 'Projektkortet i e-conomic', cardCost: 'Kostpris',
   months: 'Økonomi måned for måned', month: 'Måned', bookedMonth: 'Bogført', kr: 'kr.',
+  tabsLabel: 'Projektets visninger', tabs: { overview: 'Overblik', economic: 'Fra e-conomic', months: 'Måned for måned' },
   fictional: 'Eksempel med fiktive data. Ikke en rigtig kunde og ikke en live forbindelse.',
   features: [
     ['Projektlisten', ['Alle projekter i porteføljen på én liste.']],
     ['Projektets side', ['Nøgletal.', 'Hvor ender vi?: en prognose efter én enkel regel, med en vurdering mod det oprindelige budget og faktureringen holdt op mod det udførte arbejde.', 'Økonomi måned for måned.', 'Fra e-conomic: det, der er bogført på projektet efter omkostningstype, og det, der er faktureret, ved siden af projektkortet i e-conomic.']],
     ['Plan og opfølgning', ['En tidslinje.', 'Bemanding: en bemandingsplan med kroner pr. uge.', 'En liste over det, der skal rettes.', 'Valgfrie AI-spørgsmål, kun med samtykke.']],
-    ['Jeres data', ['Budgetterne og bemandingsplanen bliver på jeres egen computer.']],
+    ['Jeres data', ['Budgetarkene og bemandingsplanen bliver på jeres egen computer.', 'Spørg AI sender kun et projekts tal til den AI-udbyder, I selv har valgt, når I spørger og har givet samtykke. Bemandingsplanen sendes aldrig.']],
   ] as [string, string[]][],
   connectLabel: '03 / Omnie Connect', connectTitle: 'Læser fra e-conomic. Skriver aldrig.',
   connectIntro: 'Omnie Connect er broen mellem e-conomic og Omnie Project. En virksomhed forbinder sin e-conomic-aftale inde fra Omnie Project, og adgangen gives på e-conomics egen samtykkeside.',
@@ -48,11 +56,11 @@ const t = da ? {
   never: ['Skriver i regnskabet. Det læser kun.', 'Læser efter en tidsplan. Det læser, når nogen beder om det.', 'Gemmer regnskabsdata.'],
   keyTitle: 'Adgang', keyText: 'Hver organisation har sin egen adgangsnøgle, og den kan trækkes tilbage.',
   where: 'Omnie Connect kører på',
-  faqTitle: 'Et par ting, helt klart.',
+  faqLabel: '04 / spørgsmål', faqTitle: 'Et par ting, helt klart.',
   faqs: [
     ['Kan jeg logge ind eller forbinde e-conomic her?', 'Nej. Denne side er en produktside uden login. Den forbinder ikke til e-conomic og behandler ingen regnskabsdata. Forbindelsen oprettes inde fra Omnie Project, gennem Omnie Connect.'],
     ['Kan Omnie ændre noget i vores regnskab?', 'Nej. Omnie Connect læser kun. Det skriver aldrig i regnskabet, læser kun, når nogen beder om det, og gemmer ingen regnskabsdata.'],
-    ['Hvor ligger vores budgetter?', 'Budgetterne og bemandingsplanen bliver på jeres egen computer.'],
+    ['Hvor ligger vores budgetter?', 'Budgetarkene og bemandingsplanen bliver på jeres egen computer. Spørg AI sender kun et projekts tal til den AI-udbyder, I selv har valgt, når I spørger og har givet samtykke. Bemandingsplanen sendes aldrig.'],
     ['Kan vi hente Omnie Project?', 'Ikke endnu. Omnie Project er i pilot hos en første kunde og under udvikling. Der er ingen offentlig download eller installationsfil.'],
     ['Hvad er tallene på denne side?', 'Et eksempel med fiktive data. De viser, hvordan Omnie Project stiller et projekt op, ikke en rigtig kundes økonomi.'],
     ['Hvad med de tidligere Omnie-apps?', 'De tidligere udvikler- og redigeringsværktøjer udvikles ikke videre som Omnie og siger intet om, hvad Omnie Project og Omnie Connect kan.'],
@@ -87,12 +95,13 @@ const t = da ? {
   costTypes: { materials: 'Materials', subcontract: 'Subcontractors', labour: 'Labour', other: 'Other' } as Record<string, string>,
   card: 'The project card in e-conomic', cardCost: 'Cost',
   months: 'Money month by month', month: 'Month', bookedMonth: 'Booked', kr: 'DKK',
+  tabsLabel: 'Project views', tabs: { overview: 'Overview', economic: 'From e-conomic', months: 'Month by month' },
   fictional: 'Example with fictional data. Not a real customer and not a live connection.',
   features: [
     ['The project list', ['Every project in the portfolio on one list.']],
     ['A project’s page', ['Key figures.', 'Where will we end up?: a forecast by one plain rule, with a verdict against the original budget, and invoicing compared with the work done.', 'Money month by month.', 'From e-conomic: what is booked on the project by cost type, and what is invoiced, beside e-conomic’s project card.']],
     ['Plan and follow-up', ['A timeline.', 'Staffing (Bemanding): a crew plan with money per week.', 'A to-fix list.', 'Optional AI questions, only with consent.']],
-    ['Your data', ['Budgets and the crew plan stay on your own computer.']],
+    ['Your data', ['Your budget sheets and crew plan stay on your own computer.', 'Ask AI sends a project’s figures only to the AI provider you chose, when you ask and have consented; the crew plan is never sent.']],
   ] as [string, string[]][],
   connectLabel: '03 / Omnie Connect', connectTitle: 'Reads from e-conomic. Never writes.',
   connectIntro: 'Omnie Connect is the bridge between e-conomic and Omnie Project. A company connects its e-conomic agreement from inside Omnie Project, and e-conomic’s own consent page grants the access.',
@@ -102,11 +111,11 @@ const t = da ? {
   never: ['Write to the books. It only reads.', 'Read on a timer. It reads when someone asks.', 'Keep accounting data.'],
   keyTitle: 'Access', keyText: 'Each organization has its own access key, and it can be revoked.',
   where: 'Omnie Connect runs at',
-  faqTitle: 'A few things, made clear.',
+  faqLabel: '04 / questions', faqTitle: 'A few things, made clear.',
   faqs: [
     ['Can I log in or connect e-conomic here?', 'No. This is a product page with no login. It does not connect to e-conomic and processes no accounting data. The connection is made from inside Omnie Project, through Omnie Connect.'],
     ['Can Omnie change anything in our books?', 'No. Omnie Connect only reads. It never writes to the books, reads only when someone asks, and keeps no accounting data.'],
-    ['Where do our budgets live?', 'Budgets and the crew plan stay on your own computer.'],
+    ['Where do our budgets live?', 'Your budget sheets and crew plan stay on your own computer. Ask AI sends a project’s figures only to the AI provider you chose, when you ask and have consented; the crew plan is never sent.'],
     ['Can we download Omnie Project?', 'Not yet. Omnie Project is in pilot with a first customer and in development. There is no public download or installer.'],
     ['What are the figures on this page?', 'An example with fictional data. It shows how Omnie Project lays out a project, not a real customer’s finances.'],
     ['What about the earlier Omnie apps?', 'The earlier development and editing tools are no longer developed as Omnie, and say nothing about what Omnie Project and Omnie Connect do.'],
@@ -130,231 +139,125 @@ const expected = selected.sold - selected.forecastCost;
 const budgeted = selected.sold - selected.budget;
 const peak = Math.max(...p.months.flatMap(m => [m.booked, m.invoiced]));
 const invoicedShare = Math.round((p.invoiced / selected.sold) * 100);
-const omnie = kit.brands.omnie;
 const alternates = [
   { lang: 'da', href: 'https://omnie.dk/' }, { lang: 'en', href: 'https://omnie.sh/' }, { lang: 'x-default', href: 'https://omnie.sh/' },
 ];
+// The example, formatted here once, so the hydrated tabs render exactly what the server did.
+const view: ExampleView = {
+  projectsLabel: t.projects, vsBudgetLabel: t.vsBudget,
+  projects: report.projects.map(item => {
+    const delta = item.budget - item.forecastCost;
+    return { id: item.id, name: t.trades[item.trade], delta: signed(delta), warn: delta < 0, current: item.id === p.id };
+  }),
+  title: `${t.projectWord} ${p.id} · ${t.trades[selected.trade]}`,
+  asOf: `${t.asOf} ${asOf} · DKK`,
+  figures: [[t.sold, selected.sold], [t.budget, selected.budget], [t.booked, booked], [t.invoiced, p.invoiced]].map(([label, value]) => ({ label: String(label), value: money(Number(value)) })),
+  tabsLabel: t.tabsLabel, tabs: t.tabs,
+  overview: {
+    ending: t.ending, expected: t.expected, big: money(expected), bigUnit: `${t.kr} · ${percent(expected / selected.sold)} ${t.ofRevenue}`,
+    verdict: t.verdict(money(budgeted - expected), money(budgeted)), why: t.why, whyText: t.whyText(money(p.overBudget.amount)),
+    progress: t.progress, meters: [{ label: t.done, value: p.workDone }, { label: t.invoiced, value: invoicedShare }],
+  },
+  economic: {
+    caption: `${t.booked} / ${t.costType}`, costType: t.costType, amount: t.kr,
+    rows: Object.entries(p.costTypes).map(([type, value]) => ({ label: t.costTypes[type], value: money(value) })),
+    total: { label: t.total, value: money(booked) }, invoiced: { label: t.invoiced, value: money(p.invoiced) },
+    card: t.card, cardText: `${t.cardCost} ${money(booked)} · ${t.invoiced.toLowerCase()} ${money(p.invoiced)}`,
+  },
+  months: {
+    title: t.months, columns: [t.month, t.bookedMonth, t.invoiced],
+    rows: p.months.map(m => ({ month: monthName(m.month), booked: money(m.booked), bookedShare: m.booked / peak, invoiced: money(m.invoiced), invoicedShare: m.invoiced / peak })),
+  },
+};
+const container = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
+const section = 'border-t py-20 md:py-28';
+const h2 = 'mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-balance md:text-4xl';
+const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed';
+
 ---
-<Lab lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={alternates}>
-  <div class="o-hero">
-    <div class="o-hero__copy">
-      <p class="o-status"><span class="o-dot" aria-hidden="true"></span>{t.status}</p>
-      <h1>{t.headline[0]}<br />{t.headline[1]}</h1>
-      <p class="lede">{t.intro}</p>
-      <div class="actions"><a class="button button--primary" href="#project">{t.primary}</a><a href="#connect">{t.secondary} <span aria-hidden="true">↘</span></a></div>
-    </div>
-    <div class="o-hero__mark" aria-hidden="true" set:html={symbolSvg(omnie, 320)} />
-  </div>
-  <div class="o-asks"><p class="o-asks__label" id="asks-label">{t.questionsLabel}</p><ul class="o-questions" aria-labelledby="asks-label">{t.questions.map(question => <li>{question}</li>)}</ul></div>
-
-  <section id="how-it-works" aria-labelledby="flow-title">
-    <p class="label">{t.flowLabel}</p><h2 id="flow-title">{t.flowTitle}</h2><p class="section-intro">{t.flowIntro}</p>
-    <ol class="o-flow">{t.steps.map(([name, role, text], index) => <li><p class="o-flow__role"><span class="o-num">0{index + 1}</span> {role}</p><h3>{name}</h3><p>{text}</p>{index < 2 && <span class="o-flow__arrow" aria-hidden="true">→</span>}</li>)}</ol>
-  </section>
-
-  <section id="project" aria-labelledby="project-title">
-    <p class="label">{t.projectLabel}</p><h2 id="project-title">{t.projectTitle}</h2><p class="section-intro">{t.projectIntro}</p>
-    <figure class="o-app" data-report-example>
-      <div class="o-app__bar"><span class="o-app__lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="o-app__name"><span class="o-app__mark" aria-hidden="true" set:html={symbolSvg(omnie, 14)} />Omnie Project</span><span class="o-app__tag">{t.example}</span></div>
-      <div class="o-app__body">
-        <div class="o-app__side">
-          <p class="o-app__side-head"><span>{t.projects}</span><span>{t.vsBudget}</span></p>
-          <ul>{report.projects.map(item => {
-            const delta = item.budget - item.forecastCost;
-            return <li class={item.id === p.id ? 'is-current' : undefined} aria-current={item.id === p.id ? 'true' : undefined}><span>{item.id} · {t.trades[item.trade]}</span><span class={`o-delta ${delta < 0 ? 'is-warn' : 'is-good'}`}>{signed(delta)}</span></li>;
-          })}</ul>
-        </div>
-        <div class="o-app__main">
-          <div class="o-app__head"><h3>{t.projectWord} {p.id} · {t.trades[selected.trade]}</h3><p>{t.asOf} {asOf} · DKK</p></div>
-          <dl class="o-figures">
-            {[[t.sold, selected.sold], [t.budget, selected.budget], [t.booked, booked], [t.invoiced, p.invoiced]].map(([label, value]) => <div><dt>{label}</dt><dd>{money(Number(value))}</dd></div>)}
-          </dl>
-          <div class="o-app__grid">
-            <div class="o-panel">
-              <h4>{t.ending}</h4>
-              <p class="o-panel__sub">{t.expected}</p>
-              <p class="o-big">{money(expected)} <span>{t.kr} · {percent(expected / selected.sold)} {t.ofRevenue}</span></p>
-              <p class="o-verdict"><span class="o-dot o-dot--warn" aria-hidden="true"></span>{t.verdict(money(budgeted - expected), money(budgeted))}</p>
-              <p class="o-why"><strong>{t.why}</strong> {t.whyText(money(p.overBudget.amount))}</p>
-              <p class="o-panel__sub o-panel__sub--gap">{t.progress}</p>
-              <div class="o-meter"><span>{t.done}</span><span class="o-track"><span style={`width:${p.workDone}%`}></span></span><span>{p.workDone} %</span></div>
-              <div class="o-meter"><span>{t.invoiced}</span><span class="o-track"><span style={`width:${invoicedShare}%`}></span></span><span>{invoicedShare} %</span></div>
-            </div>
-            <div class="o-panel">
-              <h4>{t.fromEconomic}</h4>
-              <table class="o-table"><caption class="o-panel__sub">{t.booked} / {t.costType}</caption>
-                <tbody>{Object.entries(p.costTypes).map(([type, value]) => <tr><th scope="row">{t.costTypes[type]}</th><td>{money(value)}</td></tr>)}</tbody>
-                <tfoot><tr><th scope="row">{t.total}</th><td>{money(booked)}</td></tr><tr><th scope="row">{t.invoiced}</th><td>{money(p.invoiced)}</td></tr></tfoot>
-              </table>
-              <p class="o-card"><span>{t.card}</span><span>{t.cardCost} {money(booked)} · {t.invoiced.toLowerCase()} {money(p.invoiced)}</span></p>
-            </div>
-          </div>
-          <div class="o-panel o-panel--months">
-            <h4 id="months-title">{t.months}</h4>
-            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="months-title">
-              <table class="o-table o-months">
-                <thead><tr><th scope="col">{t.month}</th><th scope="col">{t.bookedMonth}</th><th scope="col">{t.invoiced}</th></tr></thead>
-                <tbody>{p.months.map(m => <tr><th scope="row">{monthName(m.month)}</th><td><span class="o-bar" style={`--w:${(m.booked / peak) * 100}%`}></span>{money(m.booked)}</td><td><span class="o-bar o-bar--invoiced" style={`--w:${(m.invoiced / peak) * 100}%`}></span>{money(m.invoiced)}</td></tr>)}</tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+<Omnie lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={alternates}>
+  <section class={cn(container, 'relative grid items-center gap-10 pt-14 pb-16 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16 lg:pt-24 lg:pb-24')}>
+    <div>
+      <Badge variant="outline" className="text-muted-foreground h-auto gap-2 py-1 font-normal whitespace-normal">
+        <span class="bg-signal size-1.5 shrink-0 rounded-full" aria-hidden="true"></span>{t.status}
+      </Badge>
+      <h1 class="mt-6 text-5xl leading-[1.02] font-semibold tracking-tighter sm:text-6xl lg:text-7xl">{t.headline[0]}<br />{t.headline[1]}</h1>
+      <p class="text-muted-foreground mt-6 max-w-xl text-base leading-relaxed sm:text-lg"><Keep text={t.intro} /></p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#project" class={buttonVariants({ size: 'lg' })}>{t.primary}</a>
+        <a href="#connect" class={buttonVariants({ variant: 'outline', size: 'lg' })}>{t.secondary}</a>
       </div>
-      <figcaption class="o-app__note">{t.fictional}</figcaption>
-    </figure>
-    <div class="o-features">{t.features.map(([heading, items]) => <div><h3>{heading}</h3><ul>{items.map(item => <li>{item}</li>)}</ul></div>)}</div>
-  </section>
-
-  <section id="connect" aria-labelledby="connect-title">
-    <p class="label">{t.connectLabel}</p><h2 id="connect-title">{t.connectTitle}</h2><p class="section-intro">{t.connectIntro}</p>
-    <div class="o-connect">
-      <div><h3>{t.readsTitle}</h3><ul class="o-list">{t.reads.map(item => <li><span class="o-glyph" aria-hidden="true">←</span>{item}</li>)}</ul></div>
-      <div><h3>{t.neverTitle}</h3><ul class="o-list">{t.never.map(item => <li><span class="o-glyph" aria-hidden="true">×</span>{item}</li>)}</ul></div>
-      <div><h3>{t.keyTitle}</h3><p>{t.keyText}</p><p>{t.where} <a class="host" href="https://e-conomic.omnie.dk" rel="noopener">e-conomic.omnie.dk</a>.</p></div>
+    </div>
+    <div class="relative order-first mx-auto w-28 sm:w-36 lg:order-none lg:w-full" aria-hidden="true">
+      <div class="bg-card relative hidden aspect-square items-center justify-center overflow-hidden rounded-xl border lg:flex">
+        <span class="text-muted-foreground absolute right-6 bottom-5 flex items-center gap-2 font-mono text-xs"><Curl className="h-2.5 w-auto" />omnie</span>
+        <Octopus className="text-foreground relative w-[64%]" />
+      </div>
+      <Octopus className="text-foreground w-full lg:hidden" />
     </div>
   </section>
 
-  <section id="questions" aria-labelledby="questions-title">
-    <h2 id="questions-title">{t.faqTitle}</h2><div class="questions">{t.faqs.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+  <div class={cn(container, 'pb-20 md:pb-28')}>
+    <Questions label={t.questionsLabel} questions={t.questions} />
+  </div>
+
+  <section id="how-it-works" aria-labelledby="flow-title" class={section}>
+    <div class={container}>
+      <Eyebrow>{t.flowLabel}</Eyebrow>
+      <h2 id="flow-title" class={h2}><Keep text={t.flowTitle} /></h2>
+      <p class={intro}><Keep text={t.flowIntro} /></p>
+      <Flow steps={t.steps as [string, string, string][]} />
+    </div>
   </section>
-  <section class="closing"><div><p class="label">{t.closingLabel}</p><h2>{t.closing[0]}<br />{t.closing[1]}</h2><p>{t.closingText}</p></div><a href="#project">{t.back} <span aria-hidden="true">↑</span></a></section>
-</Lab>
 
-<style>
-  .o-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding-bottom: 56px; }
-  .o-status { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; font-size: 12px; color: var(--muted); }
-  .o-dot { width: 7px; height: 7px; border-radius: 50%; background: #4fc88f; flex: none; }
-  .o-dot--warn { background: #e9b44c; }
-  h1 { font-size: clamp(38px, 6.2vw, 76px); line-height: 1.04; letter-spacing: -.06em; margin: 0; max-width: none; }
-  .lede { color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.8; max-width: 60ch; }
-  .actions { align-items: center; font-size: 13px; }
-  .o-hero__mark { color: var(--ink); width: clamp(200px, 26vw, 320px); }
-  .o-hero__mark :global(svg) { width: 100%; height: auto; }
-  .o-num { color: #85858d; font-variant-numeric: tabular-nums; font-size: 11px; }
-  .o-asks { border-top: 1px solid var(--rule-strong); padding: 22px 0 clamp(24px, 4vw, 40px); }
-  .o-asks__label { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
-  .o-questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
-  .o-questions li { font-size: 16px; line-height: 1.45; font-weight: 600; letter-spacing: -.02em; }
-  .section-intro { max-width: 68ch; color: var(--muted); font-size: 14px; line-height: 1.8; }
-  section > .label { margin: 0 0 18px; }
-  .o-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 34px 0 0; gap: 40px; }
-  .o-flow li { position: relative; border-top: 1px solid var(--ink); padding-top: 20px; }
-  .o-flow__role { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
-  .o-flow h3 { font-size: 20px; margin: 0 0 12px; letter-spacing: -.03em; }
-  .o-flow li > p:last-of-type { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0; }
-  .o-flow__arrow { position: absolute; top: -13px; right: -32px; font-size: 16px; color: var(--muted); background: var(--paper); padding: 0 6px; line-height: 24px; }
+  <section id="project" aria-labelledby="project-title" class={section}>
+    <div class={container}>
+      <Eyebrow>{t.projectLabel}</Eyebrow>
+      <h2 id="project-title" class={h2}><Keep text={t.projectTitle} /></h2>
+      <p class={intro}><Keep text={t.projectIntro} /></p>
+      <figure class="bg-card mt-10 overflow-hidden rounded-xl border shadow-sm" data-report-example>
+        <div class="bg-background/60 flex items-center gap-3 border-b px-4 py-2.5 text-sm">
+          <span class="hidden gap-1.5 sm:flex" aria-hidden="true"><i class="bg-border size-2.5 rounded-full"></i><i class="bg-border size-2.5 rounded-full"></i><i class="bg-border size-2.5 rounded-full"></i></span>
+          <span class="flex items-center gap-2 font-medium"><Octopus className="size-4" />Omnie Project</span>
+          <Badge variant="outline" className="text-muted-foreground ml-auto font-normal">{t.example}</Badge>
+        </div>
+        <ProjectExample client:visible view={view} />
+        <figcaption class="bg-background/60 text-muted-foreground flex items-center gap-2 border-t px-4 py-3 text-xs">
+          <Curl className="h-2 w-auto" />{t.fictional}
+        </figcaption>
+      </figure>
+      <Features features={t.features} />
+    </div>
+  </section>
 
-  /* The product, as the app draws it (DESIGN.md "The Quiet Ledger"): system font, tabular figures, hairlines. */
-  .o-app { margin: 34px 0 0; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; background: #141416; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f4f4f5; }
-  .o-app h3, .o-app h4 { font-family: inherit; }
-  .o-app__bar { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); font-size: 12.5px; color: #ababb2; background: #0a0a0b; }
-  .o-app__lights { display: flex; gap: 7px; }
-  .o-app__lights i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2e; }
-  .o-app__name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #f4f4f5; }
-  .o-app__mark { color: #f4f4f5; display: inline-flex; }
-  .o-app__tag { margin-left: auto; font-size: 11px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 6px; padding: 2px 8px; }
-  .o-app__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
-  .o-app__side { background: #0a0a0b; border-right: 1px solid rgba(255, 255, 255, .07); padding: 16px 10px; font-size: 13px; }
-  .o-app__side-head { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px 10px; font-size: 11px; color: #85858d; }
-  .o-app__side ul { list-style: none; margin: 0; padding: 0; }
-  .o-app__side li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 6px; border-radius: 8px; color: #ababb2; }
-  .o-app__side li.is-current { background: rgba(255, 255, 255, .06); color: #f4f4f5; }
-  .o-delta { font-size: 12px; }
-  .o-delta.is-warn { color: #e9b44c; }
-  .o-delta.is-good { color: #4fc88f; }
-  .o-app__main { padding: 22px 24px 24px; min-width: 0; }
-  .o-app__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
-  .o-app__head h3 { font-size: 22px; font-weight: 650; letter-spacing: -.025em; margin: 0; }
-  .o-app__head p { margin: 0; font-size: 12.5px; color: #85858d; }
-  .o-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; padding: 18px 0; border-block: 1px solid rgba(255, 255, 255, .07); }
-  .o-figures dt { font-size: 12px; color: #85858d; margin-bottom: 4px; }
-  .o-figures dd { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
-  .o-app__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 0 32px; }
-  .o-panel { padding-top: 20px; min-width: 0; }
-  .o-panel h4 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
-  .o-panel__sub { font-size: 12px; color: #85858d; margin: 0 0 4px; text-align: left; }
-  .o-panel__sub--gap { margin-top: 18px; }
-  .o-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; margin: 0 0 10px; }
-  .o-big span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: #ababb2; }
-  .o-verdict { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin: 0 0 6px; }
-  .o-verdict .o-dot { transform: translateY(-1px); }
-  .o-why { font-size: 13px; color: #ababb2; margin: 0; }
-  .o-why strong { color: #f4f4f5; font-weight: 600; }
-  .o-meter { display: grid; grid-template-columns: 82px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 12.5px; color: #ababb2; margin-top: 8px; }
-  .o-meter > span:last-child { text-align: right; color: #f4f4f5; }
-  .o-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .09); overflow: hidden; }
-  .o-track > span { display: block; height: 100%; background: rgba(255, 255, 255, .4); }
-  .o-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .o-table caption { padding-bottom: 6px; }
-  .o-table th, .o-table td { padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); font-weight: 400; text-align: right; white-space: nowrap; font-size: 13px; }
-  .o-table th:first-child { text-align: left; color: #ababb2; }
-  .o-table tfoot th, .o-table tfoot td { font-weight: 600; color: #f4f4f5; }
-  .o-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: #85858d; margin: 12px 0 0; }
-  .o-panel--months { margin-top: 6px; }
-  .table-wrap { overflow-x: auto; width: 100%; }
-  .table-wrap:focus-visible { outline-offset: 2px; }
-  .o-months thead th { font-size: 12px; color: #85858d; }
-  .o-months td { width: 42%; }
-  .o-bar { display: inline-block; vertical-align: middle; height: 6px; width: calc(var(--w) * .6); max-width: 60%; margin-right: 10px; border-radius: 3px; background: rgba(255, 255, 255, .4); }
-  .o-bar--invoiced { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-  .o-app__note { padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .07); font-size: 12px; color: #ababb2; background: #0a0a0b; }
+  <section id="connect" aria-labelledby="connect-title" class={section}>
+    <div class={container}>
+      <Eyebrow>{t.connectLabel}</Eyebrow>
+      <h2 id="connect-title" class={h2}><Keep text={t.connectTitle} /></h2>
+      <p class={intro}><Keep text={t.connectIntro} /></p>
+      <Connect readsTitle={t.readsTitle} reads={t.reads} neverTitle={t.neverTitle} never={t.never} keyTitle={t.keyTitle} keyText={t.keyText} where={t.where} />
+    </div>
+  </section>
 
-  .o-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
-  .o-features > div { border-top: 1px solid var(--rule-strong); padding-top: 18px; }
-  .o-features h3 { font-size: 14px; margin: 0 0 10px; }
-  .o-features ul { margin: 0; padding: 0; list-style: none; }
-  .o-features li { font-size: 12.5px; color: var(--muted); line-height: 1.75; margin-bottom: 8px; }
+  <section id="questions" aria-labelledby="questions-title" class={section}>
+    <div class={cn(container, 'grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16')}>
+      <div>
+        <Eyebrow>{t.faqLabel}</Eyebrow>
+        <h2 id="questions-title" class={h2}>{t.faqTitle}</h2>
+      </div>
+      <Faq client:visible items={t.faqs as [string, string][]} />
+    </div>
+  </section>
 
-  .o-connect { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; }
-  .o-connect > div { border-top: 1px solid var(--rule-strong); padding-top: 18px; }
-  .o-connect h3 { font-size: 14px; margin: 0 0 12px; }
-  .o-connect p { font-size: 13px; color: var(--muted); line-height: 1.8; }
-  .o-connect a { color: var(--ink); white-space: nowrap; }
-  .o-list { list-style: none; margin: 0; padding: 0; }
-  .o-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); font-size: 13px; line-height: 1.7; margin-bottom: 10px; }
-  .o-glyph { color: var(--muted); }
-
-  details { border-top: 1px solid var(--rule); }
-  summary { cursor: pointer; padding: 16px 0; font-size: 14px; font-weight: 600; min-height: 44px; }
-  summary::marker { color: var(--muted); }
-  .questions { margin-top: 26px; border-bottom: 1px solid var(--rule); }
-  .questions p { max-width: 72ch; margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.8; }
-  .closing { display: flex; justify-content: space-between; align-items: end; gap: 36px; }
-  .closing h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -.045em; }
-  .closing p:not(.label) { max-width: 52ch; color: var(--muted); font-size: 13px; }
-  .closing > a { font-size: 13px; white-space: nowrap; }
-
-  @media (max-width: 1000px) {
-    .o-questions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .o-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .o-app__body { grid-template-columns: 1fr; }
-    .o-app__side { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .07); }
-    .o-app__side ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
-  }
-  @media (max-width: 820px) {
-    .o-hero { grid-template-columns: 1fr; gap: 0; }
-    .o-hero__mark { order: -1; width: 88px; margin-bottom: 28px; }
-    .o-flow, .o-connect { grid-template-columns: 1fr; gap: 30px; }
-    .o-flow__arrow { display: none; }
-    .o-app__grid { grid-template-columns: 1fr; }
-    .o-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 560px) {
-    .o-questions { grid-template-columns: 1fr; gap: 8px; }
-    .o-features { grid-template-columns: 1fr; gap: 24px; }
-    .o-app__side ul { grid-template-columns: 1fr; }
-    .o-app__main { padding: 18px 14px 18px; }
-    .o-figures dd { font-size: 18px; }
-    .o-big { font-size: 28px; }
-    .o-big span { display: block; margin-top: 4px; }
-    .o-bar { display: none; }
-    .o-months td { width: auto; }
-    .o-months th, .o-months td { font-size: 12px; padding-left: 6px; }
-    .o-app__bar { padding: 10px 12px; }
-    .o-app__lights { display: none; }
-    .closing { align-items: start; flex-direction: column; gap: 15px; }
-    .actions { align-items: start; flex-direction: column; }
-  }
-  /* A host name is one word: it never breaks at its hyphen. */
-  .host { white-space: nowrap; }
-</style>
+  <section class={cn(section, 'pt-0 md:pt-0 border-t-0')}>
+    <div class={container}>
+      <div class="bg-card relative overflow-hidden rounded-xl border px-6 py-12 sm:px-10 md:py-16">
+        <Curl className="text-foreground pointer-events-none absolute -right-6 -bottom-10 h-64 w-auto opacity-[0.05] md:h-80" />
+        <Eyebrow>{t.closingLabel}</Eyebrow>
+        <h2 class="mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">{t.closing[0]}<br />{t.closing[1]}</h2>
+        <p class="text-muted-foreground mt-4 max-w-xl leading-relaxed"><Keep text={t.closingText} /></p>
+        <a href="#project" class={cn(buttonVariants({ variant: 'outline' }), 'mt-8')}>{t.back} <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </section>
+</Omnie>

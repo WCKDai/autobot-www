@@ -63,6 +63,13 @@ def vector(out, b):
     dd, _ = text_path(b["domain"], 96, 500, 28)
     og += f'<path d="{dd}" fill="{N["ash"]}" shape-rendering="geometricPrecision"/>'
     open(f"{out}/og.svg", "w").write(svg(1200, 630, og, b["name"]))
+    # The motif, when the symbol has one (Omnie's curl): on paper and on ink, at its own proportions, 96 px tall.
+    if "curl" in s:
+        c = s["curl"]
+        cw, ch = (float(v) for v in c["viewBox"].split()[2:])
+        for mode, col in (("paper", s["paper"]), ("ink", s["ink"])):
+            body = f'<path d="{c["d"]}" fill="{col}" shape-rendering="geometricPrecision"/>'
+            open(f"{out}/curl-{mode}.svg", "w").write(svg(round(96 * cw / ch), 96, body, f'{b["name"]} curl', c["viewBox"]))
 
 for key, b in kit["brands"].items():
     out = os.path.join(ROOT, "public/brand", key)

@@ -1,0 +1,99 @@
+---
+// The Omnie homepage's layout (omnie.dk and omnie.sh): shadcn/ui on Tailwind CSS, dark in every browser, on the
+// octopus's own ground. It keeps Lab.astro's head (canonical, hreflang, Open Graph, icons) and does not load the
+// family stylesheets; Lab.astro and every other site are untouched.
+import '../styles/omnie.css';
+import { meta } from '../data/site';
+import { NAV } from '../data/nav';
+import { Octopus } from '../components/omnie/Mark';
+import { Separator } from '../components/ui/separator';
+
+interface Props {
+  lang: string;
+  skipLabel: string;
+  navLabel: string;
+  alternates: { lang: string; href: string }[];
+}
+
+const { lang, skipLabel, navLabel, alternates } = Astro.props;
+const { nav, footer } = (NAV as Record<string, { nav: readonly { label: string; href: string }[]; footer: string }>)[meta.key];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+const ground = '#0E0E10';
+const links = [
+  { label: 'Brand', href: '/brand/' },
+  { label: 'Creed / engineering', href: 'https://creed.sh' },
+  { label: 'PolyCore / 3D kernel', href: 'https://polycore.dev' },
+  { label: 'Autobot', href: 'https://autobot.sh' },
+  { label: 'Invincible', href: 'https://invincible.sh' },
+  { label: 'WCKD', href: 'https://wckd.ai' },
+];
+const external = (href: string) => (href.startsWith('http') ? 'noopener' : undefined);
+---
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map(item => <link rel="alternate" hreflang={item.lang} href={item.href} />)}
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={ground} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={meta.name} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/lab/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="bg-primary text-primary-foreground sr-only z-50 rounded-md px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{skipLabel}</a>
+    <header class="bg-background/85 sticky top-0 z-40 border-b backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 md:h-14 md:flex-nowrap md:py-0 lg:px-8">
+        <a href="/" class="flex items-center gap-2 text-sm font-semibold tracking-tight">
+          <Octopus className="size-5" />
+          omnie <span class="text-muted-foreground font-normal">/ {meta.domain}</span>
+        </a>
+        <nav aria-label={navLabel} class="w-full md:ml-auto md:w-auto">
+          <ul class="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
+            {nav.map(item => (
+              <li>
+                <a
+                  href={item.href}
+                  rel={external(item.href)}
+                  class="text-muted-foreground hover:text-foreground hover:bg-accent inline-flex min-h-9 items-center rounded-md px-2 transition-colors"
+                >{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+
+    <footer class="border-t">
+      <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div class="flex max-w-md gap-3">
+            <Octopus className="text-muted-foreground mt-0.5 size-5" />
+            <p class="text-muted-foreground text-sm leading-relaxed">{footer}</p>
+          </div>
+          <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm md:justify-end">
+            {links.map(link => <li><a href={link.href} rel={external(link.href)} class="text-muted-foreground hover:text-foreground transition-colors">{link.label}</a></li>)}
+          </ul>
+        </div>
+        <Separator className="my-6" />
+        <p class="text-muted-foreground font-mono text-xs">{meta.domain}</p>
+      </div>
+    </footer>
+  </body>
+</html>

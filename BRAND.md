@@ -71,6 +71,10 @@ JetBrains Mono), the favicons, and three rows of half blocks beside a terminal h
   `brand/kit.json` (one flat path, its own paper and ink colors). `gen.py` draws every Omnie file
   from it; the pixel `o` stays in the kit for terminals. Omnie's site is ink-first (dark in every
   browser), and its phthalo signal is kept for status, not for the mark.
+- Omnie's one motif is the octopus's curl: one arm's tightening tip (`symbol.curl` in the kit,
+  `curl-paper.svg` and `curl-ink.svg`). Monochrome and sparing: section markers, the hero, quiet
+  accents and hover detail. The Omnie homepage is the family's one shadcn/ui page: zinc surfaces,
+  1 px borders and cards, Inter for reading and the mono for labels.
 - The symbol is the only ornament. No illustration, mascots, halftones, gradients or glows.
 
 ## Neutrals and states

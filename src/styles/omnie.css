@@ -106,6 +106,10 @@
   astro-island, astro-slot, astro-static-slot {
     display: contents;
   }
+  /* Accordion answers are in the HTML (forceMount) but take no space while closed. */
+  [data-slot='accordion-content'][data-state='closed'] {
+    display: none;
+  }
   /* Plain links and other focusable elements get the same neutral ring as shadcn's controls. */
   :where(a, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--ring);
