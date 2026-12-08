@@ -4,6 +4,12 @@ import { brandKey } from '../data/site';
 /** The site's favicon: its colored letter on a transparent ground (brand/kit.json). */
 export const GET = () => {
   const b = kit.brands[brandKey] ?? kit.brands.autobot;
+  if (b.symbol) {
+    // A vector mark (brand/kit.json `symbol`): its paper color, its ink color in a dark browser.
+    const s = b.symbol;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="${s.viewBox}"><style>path{fill:${s.paper}}@media (prefers-color-scheme: dark){path{fill:${s.ink}}}</style><path d="${s.d}"/></svg>`;
+    return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' } });
+  }
   const w = b.glyph[0].length;
   const ox = (16 - w * 2) / 2;
   const rects = b.glyph
