@@ -5,6 +5,7 @@
  */
 import { copyFile, readFile, writeFile, access, readdir, rm } from 'node:fs/promises';
 import { constants } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -54,19 +55,21 @@ await sharp(ogSvg).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'og.png'));
 console.log('→ og.png (1200×630)');
 console.log('→ favicon-32.png');
 
+// Every built HTML file under a directory.
+const walk = async (dir) => {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(p)));
+    else if (entry.name.endsWith('.html')) out.push(p);
+  }
+  return out;
+};
+
 // The Autobot site is on the new lab stylesheet. Strip the old Astro/riso
 // bundle and Astro scope attributes from its HTML so the output is genuinely
 // plain, zero-JS HTML with one stylesheet.
 if (KEY === 'autobot') {
-  const walk = async (dir) => {
-    const out = [];
-    for (const entry of await readdir(dir, { withFileTypes: true })) {
-      const p = join(dir, entry.name);
-      if (entry.isDirectory()) out.push(...(await walk(p)));
-      else if (entry.name.endsWith('.html')) out.push(p);
-    }
-    return out;
-  };
   for (const file of await walk(DIST)) {
     let html = await readFile(file, 'utf8');
     html = html
@@ -96,5 +99,22 @@ if (KEY === 'autobot') {
   const headers = await readFile(headersPath, 'utf8');
   await writeFile(headersPath, headers.replace("script-src 'self' 'unsafe-inline'", "script-src 'none'"));
   console.log("→ tightened the Autobot CSP to script-src 'none'");
+}
+
+// The Omnie sites run only Astro's inline island bootstraps. Allow exactly those, by hash, computed from this
+// build so they follow Astro's output; with no inline script at all, only first-party files may run.
+if (KEY === 'omnie' || KEY === 'omnie-dk') {
+  const hashes = new Set();
+  for (const file of await walk(DIST)) {
+    for (const [, attrs, body] of (await readFile(file, 'utf8')).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (!/(?:^|\s)src\s*=/i.test(attrs)) hashes.add(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+    }
+  }
+  const scriptSrc = ["script-src 'self'", ...[...hashes].sort()].join(' ');
+  const headersPath = resolve(DIST, '_headers');
+  const headers = await readFile(headersPath, 'utf8');
+  if (!headers.includes("script-src 'self' 'unsafe-inline'")) throw new Error(`dist/${KEY}/_headers has no script-src 'self' 'unsafe-inline' to tighten`);
+  await writeFile(headersPath, headers.replace("script-src 'self' 'unsafe-inline'", scriptSrc));
+  console.log(`→ tightened the Omnie CSP to ${scriptSrc}`);
 }
 console.log(`✓ dist/${KEY} ready`);

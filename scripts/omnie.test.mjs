@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -65,6 +66,29 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
     const config = await read(`deploy/${key}.wrangler.jsonc`);
     assert.match(config, new RegExp(`"directory": "../dist/${key}"`));
     assert.match(config, new RegExp(`"pattern": "${domain}"`));
+  });
+}
+
+for (const key of ['omnie', 'omnie-dk']) {
+  test(`${key}: the CSP allows exactly the built inline scripts, by hash, and no other inline script`, async () => {
+    const html = async dir => (await Promise.all((await readdir(new URL(dir, root), { withFileTypes: true })).map(entry =>
+      entry.isDirectory() ? html(`${dir}${entry.name}/`) : entry.name.endsWith('.html') ? [`${dir}${entry.name}`] : []))).flat();
+    const expected = new Set();
+    for (const file of await html(`dist/${key}/`)) {
+      for (const [, attrs, body] of (await read(file)).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        if (!/(?:^|\s)src\s*=/i.test(attrs)) expected.add(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+      }
+    }
+    const csp = (await read(`dist/${key}/_headers`)).match(/^\s*Content-Security-Policy: (.+)$/m)?.[1];
+    assert(csp, 'the site sends a Content-Security-Policy');
+    const scriptSrc = csp.split(';').map(part => part.trim()).filter(part => part.startsWith('script-src '));
+    assert.equal(scriptSrc.length, 1, 'one script-src directive');
+    const [, ...sources] = scriptSrc[0].split(/\s+/);
+    assert(!sources.includes("'unsafe-inline'"), `script-src allows 'unsafe-inline': ${scriptSrc[0]}`);
+    assert.equal(sources[0], "'self'");
+    assert.deepEqual(new Set(sources.slice(1)), expected, 'script-src hashes match the inline scripts in the built HTML');
+    assert.equal(sources.length - 1, expected.size, 'no duplicate sources');
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/, 'style-src is unchanged');
   });
 }
 
