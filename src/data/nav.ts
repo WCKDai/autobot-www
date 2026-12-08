@@ -51,22 +51,24 @@ export const NAV = {
   },
   omnie: {
     nav: [
-      { label: 'How it fits', href: '/#how-it-works' },
-      { label: 'Reports', href: '/#reports' },
+      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'Omnie Project', href: '/#project' },
+      { label: 'Omnie Connect', href: '/#connect' },
       { label: 'Questions', href: '/#questions' },
       { label: 'Dansk ↗', href: 'https://omnie.dk' },
     ],
-    footer: 'Omnie / connect apps and data. e-conomic reporting first. In development. Made by WCKD.',
+    footer: 'Omnie / budgets and e-conomic in one overview, for contractors. In pilot and in development. Made by WCKD.',
     repo: 'https://wckd.ai',
   },
   'omnie-dk': {
     nav: [
-      { label: 'Sådan hænger det sammen', href: '/#how-it-works' },
-      { label: 'Rapporter', href: '/#reports' },
+      { label: 'Sådan virker det', href: '/#how-it-works' },
+      { label: 'Omnie Project', href: '/#project' },
+      { label: 'Omnie Connect', href: '/#connect' },
       { label: 'Spørgsmål', href: '/#questions' },
       { label: 'English ↗', href: 'https://omnie.sh' },
     ],
-    footer: 'Omnie / forbind apps og data. Første fokus er e-conomic-rapporter. Under udvikling. Skabt af WCKD.',
+    footer: 'Omnie / budgetter og e-conomic i ét overblik, for entreprenører. I pilot og under udvikling. Skabt af WCKD.',
     repo: 'https://wckd.ai',
   },
   nightfall: {

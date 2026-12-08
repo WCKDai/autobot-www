@@ -48,18 +48,29 @@ try {
           assert((await page.locator('[data-report-example]').innerText()).includes(lang === 'da' ? 'fiktive data' : 'fictional data'));
           await page.keyboard.press('Tab');
           assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#main', 'Skip link is first keyboard stop');
-          await page.getByRole('link', { name: lang === 'da' ? 'Se et rapporteksempel' : 'Explore a report example', exact: true }).click();
-          assert(page.url().endsWith('#reports'));
-          const tableRegion = page.locator('.report-view[open] .table-wrap').first();
-          assert.equal(await tableRegion.getAttribute('tabindex'), '0', 'Narrow reports remain keyboard-scrollable');
+          await page.getByRole('link', { name: lang === 'da' ? 'Se Omnie Project' : 'See Omnie Project', exact: true }).click();
+          assert(page.url().endsWith('#project'));
+          const tableRegion = page.locator('[data-report-example] .table-wrap').first();
+          assert.equal(await tableRegion.getAttribute('tabindex'), '0', 'Narrow tables remain keyboard-scrollable');
           await tableRegion.focus();
           assert.equal(await tableRegion.evaluate(element => document.activeElement === element), true);
-          const accounts = page.locator('[data-account-view]');
-          assert.equal(await accounts.getAttribute('open'), null);
-          await accounts.locator('summary').focus();
+          const connectLink = page.locator('.nav a[href="/#connect"]');
+          await connectLink.focus();
           await page.keyboard.press('Enter');
-          assert.notEqual(await accounts.getAttribute('open'), null, 'Account example opens with the keyboard');
-          assert(await accounts.locator('table').isVisible());
+          await page.waitForURL(/#connect$/);
+          assert(await page.locator('#connect').isVisible(), 'Omnie Connect section is reachable from the keyboard');
+          assert.equal(await page.locator('#connect a[href="https://e-conomic.omnie.dk"]').count(), 1);
+          // Ink-first in every browser scheme, with AA text contrast on the ground.
+          const contrast = await page.evaluate(() => {
+            const rgb = value => value.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+            const lum = ([r, g, b]) => [r, g, b].map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+            const ground = lum(rgb(getComputedStyle(document.body).backgroundColor));
+            const ratio = element => { const l = lum(rgb(getComputedStyle(element).color)); return (Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05); };
+            const texts = [...document.querySelectorAll('main p, main li, main h2, main summary, .nav a, .footer p')].filter(element => element.closest('[data-report-example]') === null);
+            return { ground: getComputedStyle(document.body).backgroundColor, worst: Math.min(...texts.map(ratio)) };
+          });
+          assert.equal(contrast.ground, 'rgb(14, 14, 16)', 'Omnie is ink-first');
+          assert(contrast.worst >= 4.5, `text contrast ${contrast.worst.toFixed(2)} is below AA`);
           const faq = page.locator('#questions details').first();
           await faq.locator('summary').focus();
           await page.keyboard.press('Enter');
@@ -71,7 +82,7 @@ try {
             await page.screenshot({ path: resolve(shots, `${key}-${width}-${colorScheme}.png`) });
             if (width === 1440 && colorScheme === 'light') await page.screenshot({ path: resolve(shots, `${key}-full.png`), fullPage: true });
           }
-          console.log(`PASS ${domain}: ${width}px/${colorScheme}, locale, keyboard, report example, first-party assets, no overflow`);
+          console.log(`PASS ${domain}: ${width}px/${colorScheme}, locale, keyboard, project example, Connect section, AA contrast, first-party assets, no overflow`);
         } finally { await context.close(); }
       }
     } finally { await new Promise(done => server.close(done)); }

@@ -1,206 +1,358 @@
 ---
 import Lab from '../layouts/Lab.astro';
 import { meta } from '../data/site';
+import { kit, symbolSvg } from '../data/kit';
 import report from '../data/omnie-report.json';
 
 const da = meta.key === 'omnie-dk';
+const locale = da ? 'da-DK' : 'en-GB';
 const t = da ? {
-  status: 'under udvikling / integrationshub, e-conomic først',
-  headline: ['mindre kopiering.', 'mere overblik.'],
-  intro: 'Vi bygger Omnie som en integrationshub: ét sted, der forbinder de faglige værktøjer, du allerede bruger, så deres data kan bruges sammen. Første integration er e-conomic — projekt- og kontodata hentet gennem Omnie Connect-appen og brugt til rapporter i Omnie.',
-  primary: 'Se et rapporteksempel', secondary: 'Sådan hænger det sammen',
-  sketch: 'omnie / rapportskitse', projectOverview: 'Projektoverblik', period: 'januar–marts 2026 · DKK',
-  contribution: 'bidrag efter direkte omkostninger', fictional: 'Eksempel med fiktive data. Ikke en live forbindelse.',
-  project: 'Projekt', revenue: 'Omsætning', costs: 'Direkte omk.', result: 'Bidrag',
-  focusLabel: '01 / en klar arbejdsdeling', focusTitle: 'Forbindelsen først. Rapporten bagefter.',
-  focusIntro: 'Omnie Connect og Omnie har hver sin rolle. Vi starter med én datakilde og ét formål: at få mere ud af tallene i e-conomic.',
+  status: 'i pilot · under udvikling · Omnie Project til Mac',
+  headline: ['hvert projekt.', 'ét overblik.'],
+  intro: 'Omnie er til danske entreprenører: altan-, facade-, elevator- og installationsfirmaer. Omnie samler de budgetark, I allerede har, og tallene fra e-conomic i ét overblik, så ejeren, bogholderen og projektlederne kan se, hvor hvert projekt står, og hvad der skal gøres.',
+  primary: 'Se Omnie Project', secondary: 'Om Omnie Connect',
+  questionsLabel: 'Fem spørgsmål, ét sted at se svaret:',
+  questions: ['Hvad solgte vi det til?', 'Hvad budgetterede vi?', 'Hvor står vi i dag?', 'Hvor ender vi?', 'Hvorfor?'],
+  flowLabel: '01 / sådan virker det', flowTitle: 'Fra regnskab til overblik, i én retning.',
+  flowIntro: 'Tallene går én vej: fra e-conomic, gennem Omnie Connect, til Omnie Project. Intet skrives tilbage.',
   steps: [
-    ['e-conomic', 'Datakilden', 'Dine projekt- og kontodata er udgangspunktet. Du skal ikke indtaste de samme tal endnu en gang.'],
-    ['Omnie Connect', 'Forbindelsen', 'Connector-appen skal hente de relevante data ud af e-conomic. Første fokus er læseadgang — ikke at ændre dit regnskab.'],
-    ['Omnie', 'Overblikket', 'Data skal blive til rapporter, der besvarer dine spørgsmål. En tydelig sammenhæng mellem tallene og det, du vil vide.'],
+    ['e-conomic', 'Regnskabet', 'Det, der er bogført og faktureret på jeres projekter. Omnie ændrer intet her.'],
+    ['Omnie Connect', 'Broen', 'Læser projekttallene fra e-conomic, når nogen beder om det. Skriver aldrig i regnskabet og gemmer ingen regnskabsdata.'],
+    ['Omnie Project', 'Overblikket', 'Desktop-appen til Mac lægger tallene fra e-conomic sammen med jeres budgetark, så I ser, hvor hvert projekt står.'],
   ],
-  reportLabel: '02 / fra data til spørgsmål', reportTitle: 'Se tallene i deres sammenhæng.',
-  reportIntro: 'Her er to måder at se det samme fiktive datasæt på. De viser retningen for rapporteringen — ikke en liste over færdige produktfunktioner.',
-  projectView: 'Se projekterne', accountView: 'Se kontogrundlaget', accountsCaption: 'Forenklet kontogrundlag / fiktive data',
-  account: 'Kontogruppe', amount: 'Beløb', materials: 'Materialer og eksterne omkostninger', labour: 'Direkte lønomkostninger',
-  formula: 'Bidrag = omsætning − direkte omkostninger. Eksemplet er ikke et fuldt driftsregnskab og er uden moms.',
-  directions: [
-    ['Hvilke projekter bidrager?', 'Se omsætning og direkte omkostninger ved siden af hinanden, så forskellene mellem projekterne bliver synlige.'],
-    ['Hvad ligger bag tallet?', 'Forstå kontogrundlaget bag en rapport i stedet for at miste sammenhængen mellem eksport og præsentation.'],
-    ['Hvilket spørgsmål mangler svar?', 'Den første konkrete rapport vælges ud fra et reelt behov. Ikke ud fra, hvor mange dashboards vi kan love.'],
-  ],
-  scopeLabel: '03 / fokus lige nu', scopeTitle: 'e-conomic ind. Brugbare rapporter ud.',
-  scopeText: 'Omnie er bygget som en hub, så flere faglige værktøjer kan forbindes over tid — én integration ad gangen. Lige nu holder vi fokus på e-conomic, projekt- og kontodata samt rapporter gennem Omnie og Omnie Connect.',
-  now: 'Første fase', nowItems: ['e-conomic som første integration', 'Udtræk af projekt- og kontodata', 'Rapporter med et tydeligt datagrundlag'],
-  later: 'Ikke i første fase', laterItems: ['Flere integrationer, før e-conomic virker godt', 'Tilbageskrivning til e-conomic', 'Et nyt regnskabssystem'],
+  projectLabel: '02 / Omnie Project', projectTitle: 'Projektets økonomi på én side.',
+  projectIntro: 'Omnie Project er desktop-appen til Mac. Den er i pilot hos en første kunde og under udvikling. Sådan stiller den et projekt op:',
+  example: 'Eksempel', projects: 'Projekter', vsBudget: 'mod budget', projectWord: 'Projekt',
+  trades: { balcony: 'Altaner', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
+  asOf: 'Status', sold: 'Solgt for', budget: 'Budget', booked: 'Bogført til dato', invoiced: 'Faktureret',
+  ending: 'Hvor ender vi?', expected: 'Forventet resultat', ofRevenue: 'af omsætningen',
+  verdict: (amount: string, budgeted: string) => `${amount} kr. under det oprindelige budget på ${budgeted} kr.`,
+  why: 'Hvorfor?', whyText: (amount: string) => `Materialer er bogført ${amount} kr. over linjens budget.`,
+  progress: 'Fakturering mod udført arbejde', done: 'Udført',
+  fromEconomic: 'Fra e-conomic', costType: 'Omkostningstype', total: 'I alt',
+  costTypes: { materials: 'Materialer', subcontract: 'Underentreprise', labour: 'Løn', other: 'Øvrige' } as Record<string, string>,
+  card: 'Projektkortet i e-conomic', cardCost: 'Kostpris',
+  months: 'Økonomi måned for måned', month: 'Måned', bookedMonth: 'Bogført', kr: 'kr.',
+  fictional: 'Eksempel med fiktive data. Ikke en rigtig kunde og ikke en live forbindelse.',
+  features: [
+    ['Projektlisten', ['Alle projekter i porteføljen på én liste.']],
+    ['Projektets side', ['Nøgletal.', 'Hvor ender vi?: en prognose efter én enkel regel, med en vurdering mod det oprindelige budget og faktureringen holdt op mod det udførte arbejde.', 'Økonomi måned for måned.', 'Fra e-conomic: det, der er bogført på projektet efter omkostningstype, og det, der er faktureret, ved siden af projektkortet i e-conomic.']],
+    ['Plan og opfølgning', ['En tidslinje.', 'Bemanding: en bemandingsplan med kroner pr. uge.', 'En liste over det, der skal rettes.', 'Valgfrie AI-spørgsmål, kun med samtykke.']],
+    ['Jeres data', ['Budgetterne og bemandingsplanen bliver på jeres egen computer.']],
+  ] as [string, string[]][],
+  connectLabel: '03 / Omnie Connect', connectTitle: 'Læser fra e-conomic. Skriver aldrig.',
+  connectIntro: 'Omnie Connect er broen mellem e-conomic og Omnie Project. En virksomhed forbinder sin e-conomic-aftale inde fra Omnie Project, og adgangen gives på e-conomics egen samtykkeside.',
+  readsTitle: 'Det svarer Omnie Project med',
+  reads: ['Hvert projekts tal til dato.', 'Faktureringen på et projekt i en periode.', 'Det, der er bogført på projektet, efter omkostningstype.'],
+  neverTitle: 'Det gør Omnie Connect aldrig',
+  never: ['Skriver i regnskabet. Det læser kun.', 'Læser efter en tidsplan. Det læser, når nogen beder om det.', 'Gemmer regnskabsdata.'],
+  keyTitle: 'Adgang', keyText: 'Hver organisation har sin egen adgangsnøgle, og den kan trækkes tilbage.',
+  where: 'Omnie Connect kører på',
   faqTitle: 'Et par ting, helt klart.',
   faqs: [
-    ['Kan jeg forbinde min e-conomic-aftale her?', 'Nej. Dette er en produktside med et rapporteksempel. Den opretter ikke forbindelse til e-conomic, indsamler ikke dine loginoplysninger og behandler ikke regnskabsdata.'],
-    ['Er Omnie Connect og Omnie det samme?', 'De hører sammen, men har forskellige roller: Omnie Connect er connector-appen, der skal hente data. Omnie er stedet, hvor data skal bruges til at bygge rapporter.'],
-    ['Er løsningen klar til brug?', 'Arbejdet er under udvikling. Der er endnu ikke en offentlig connector-download, onboarding eller en bekræftet liste over rapporttyper på denne side.'],
-    ['Hvad med de tidligere Omnie-apps?', 'Omnie er nu en integrationshub for faglige værktøjer. De tidligere udvikler- og redigeringsværktøjer udvikles ikke videre som Omnie og er ikke dokumentation for den nye connectors funktioner.'],
+    ['Kan jeg logge ind eller forbinde e-conomic her?', 'Nej. Denne side er en produktside uden login. Den forbinder ikke til e-conomic og behandler ingen regnskabsdata. Forbindelsen oprettes inde fra Omnie Project, gennem Omnie Connect.'],
+    ['Kan Omnie ændre noget i vores regnskab?', 'Nej. Omnie Connect læser kun. Det skriver aldrig i regnskabet, læser kun, når nogen beder om det, og gemmer ingen regnskabsdata.'],
+    ['Hvor ligger vores budgetter?', 'Budgetterne og bemandingsplanen bliver på jeres egen computer.'],
+    ['Kan vi hente Omnie Project?', 'Ikke endnu. Omnie Project er i pilot hos en første kunde og under udvikling. Der er ingen offentlig download eller installationsfil.'],
+    ['Hvad er tallene på denne side?', 'Et eksempel med fiktive data. De viser, hvordan Omnie Project stiller et projekt op, ikke en rigtig kundes økonomi.'],
+    ['Hvad med de tidligere Omnie-apps?', 'De tidligere udvikler- og redigeringsværktøjer udvikles ikke videre som Omnie og siger intet om, hvad Omnie Project og Omnie Connect kan.'],
   ],
-  closing: ['forbind data.', 'få overblik.'], closingText: 'Én konkret integration er et bedre sted at begynde end et løfte om at forbinde alt.',
-  back: 'Til rapporteksemplet', skip: 'Spring til indhold', navigation: 'Hovednavigation',
+  closingLabel: 'omnie / budget og regnskab', closing: ['budgettet og regnskabet.', 'ét sted.'],
+  closingText: 'Omnie Project er i pilot hos en første kunde og under udvikling. Der er endnu ingen offentlig download.',
+  back: 'Til eksemplet', skip: 'Spring til indhold', navigation: 'Hovednavigation',
 } : {
-  status: 'in development / integration hub, e-conomic first',
-  headline: ['less copying.', 'more clarity.'],
-  intro: 'We’re building Omnie as an integration hub: one place that connects the professional tools you already use, so their data can work together. The first integration is e-conomic: project and account data pulled through the Omnie Connect app and used to build reports in Omnie.',
-  primary: 'Explore a report example', secondary: 'See how it fits',
-  sketch: 'omnie / report sketch', projectOverview: 'Project overview', period: 'January–March 2026 · DKK',
-  contribution: 'contribution after direct costs', fictional: 'Example with fictional data. Not a live connection.',
-  project: 'Project', revenue: 'Revenue', costs: 'Direct costs', result: 'Contribution',
-  focusLabel: '01 / a clear division of work', focusTitle: 'First the connection. Then the report.',
-  focusIntro: 'Omnie Connect and Omnie do different jobs. We’re starting with one source and one purpose: getting more useful information out of e-conomic.',
+  status: 'in pilot · in development · Omnie Project for Mac',
+  headline: ['every project.', 'one overview.'],
+  intro: 'Omnie is for Danish contractors: balcony, facade, elevator and installation firms. It brings the budgets you already keep in your Budgetark spreadsheets and your e-conomic figures into one overview, so the owner, the bookkeeper and the project managers see where every project stands and what to do.',
+  primary: 'See Omnie Project', secondary: 'About Omnie Connect',
+  questionsLabel: 'Five questions, one place to see the answer:',
+  questions: ['What did we sell it for?', 'What did we budget?', 'Where do we stand today?', 'Where will we end up?', 'Why?'],
+  flowLabel: '01 / how it works', flowTitle: 'From the books to an overview, one way.',
+  flowIntro: 'The figures travel one way: from e-conomic, through Omnie Connect, to Omnie Project. Nothing is written back.',
   steps: [
-    ['e-conomic', 'The source', 'Your project and account data is the starting point. You shouldn’t have to enter the same numbers all over again.'],
-    ['Omnie Connect', 'The connection', 'The connector app is being built to pull the relevant data out of e-conomic. Read-only access comes first, not changes to your books.'],
-    ['Omnie', 'The picture', 'The data should become reports that answer your questions, with a clear connection between the numbers and what you need to know.'],
+    ['e-conomic', 'The books', 'What is booked and invoiced on your projects. Omnie changes nothing here.'],
+    ['Omnie Connect', 'The bridge', 'Reads the project figures from e-conomic when someone asks. Never writes to the books and keeps no accounting data.'],
+    ['Omnie Project', 'The overview', 'The desktop app for Mac puts the e-conomic figures beside your budget sheets, so you see where every project stands.'],
   ],
-  reportLabel: '02 / from data to questions', reportTitle: 'See the numbers in context.',
-  reportIntro: 'Two views of the same fictional dataset. They illustrate the reporting direction, not a list of finished product features.',
-  projectView: 'Explore the projects', accountView: 'Explore the account basis', accountsCaption: 'Simplified account basis / fictional data',
-  account: 'Account group', amount: 'Amount', materials: 'Materials and external costs', labour: 'Direct labour costs',
-  formula: 'Contribution = revenue − direct costs. This is not a complete profit-and-loss statement and excludes VAT.',
-  directions: [
-    ['Which projects contribute?', 'Put revenue and direct costs side by side, so differences between projects become visible.'],
-    ['What is behind the number?', 'Understand the account basis of a report, instead of losing the connection between an export and a presentation.'],
-    ['Which question needs an answer?', 'The first concrete report will be chosen around a real need, not the number of dashboards we can promise.'],
-  ],
-  scopeLabel: '03 / the current focus', scopeTitle: 'e-conomic in. Useful reports out.',
-  scopeText: 'Omnie is built as a hub, so more professional tools can connect over time, one integration at a time. Right now the focus is e-conomic, project and account data, and reporting through Omnie and Omnie Connect.',
-  now: 'First phase', nowItems: ['e-conomic as the first integration', 'Extract project and account data', 'Reports with a clear data basis'],
-  later: 'Outside the first phase', laterItems: ['More integrations before e-conomic works well', 'Writing changes back to e-conomic', 'Replacing your accounting system'],
+  projectLabel: '02 / Omnie Project', projectTitle: 'A project’s money on one page.',
+  projectIntro: 'Omnie Project is the desktop app for Mac. It is in pilot with a first customer and in development. This is how it lays out a project:',
+  example: 'Example', projects: 'Projects', vsBudget: 'vs budget', projectWord: 'Project',
+  trades: { balcony: 'Balconies', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
+  asOf: 'As of', sold: 'Sold for', budget: 'Budget', booked: 'Booked to date', invoiced: 'Invoiced',
+  ending: 'Where will we end up?', expected: 'Expected result', ofRevenue: 'of revenue',
+  verdict: (amount: string, budgeted: string) => `DKK ${amount} below the original budget of DKK ${budgeted}.`,
+  why: 'Why?', whyText: (amount: string) => `Materials are booked DKK ${amount} over the line’s budget.`,
+  progress: 'Invoicing against work done', done: 'Done',
+  fromEconomic: 'From e-conomic', costType: 'Cost type', total: 'Total',
+  costTypes: { materials: 'Materials', subcontract: 'Subcontractors', labour: 'Labour', other: 'Other' } as Record<string, string>,
+  card: 'The project card in e-conomic', cardCost: 'Cost',
+  months: 'Money month by month', month: 'Month', bookedMonth: 'Booked', kr: 'DKK',
+  fictional: 'Example with fictional data. Not a real customer and not a live connection.',
+  features: [
+    ['The project list', ['Every project in the portfolio on one list.']],
+    ['A project’s page', ['Key figures.', 'Where will we end up?: a forecast by one plain rule, with a verdict against the original budget, and invoicing compared with the work done.', 'Money month by month.', 'From e-conomic: what is booked on the project by cost type, and what is invoiced, beside e-conomic’s project card.']],
+    ['Plan and follow-up', ['A timeline.', 'Staffing (Bemanding): a crew plan with money per week.', 'A to-fix list.', 'Optional AI questions, only with consent.']],
+    ['Your data', ['Budgets and the crew plan stay on your own computer.']],
+  ] as [string, string[]][],
+  connectLabel: '03 / Omnie Connect', connectTitle: 'Reads from e-conomic. Never writes.',
+  connectIntro: 'Omnie Connect is the bridge between e-conomic and Omnie Project. A company connects its e-conomic agreement from inside Omnie Project, and e-conomic’s own consent page grants the access.',
+  readsTitle: 'What it answers Omnie Project with',
+  reads: ['Each project’s figures to date.', 'A project’s invoicing for a period.', 'What is booked on the project, by cost type.'],
+  neverTitle: 'What Omnie Connect never does',
+  never: ['Write to the books. It only reads.', 'Read on a timer. It reads when someone asks.', 'Keep accounting data.'],
+  keyTitle: 'Access', keyText: 'Each organization has its own access key, and it can be revoked.',
+  where: 'Omnie Connect runs at',
   faqTitle: 'A few things, made clear.',
   faqs: [
-    ['Can I connect my e-conomic account here?', 'No. This is a product page with an illustrative report. It does not connect to e-conomic, collect login details or process accounting data.'],
-    ['Are Omnie Connect and Omnie the same thing?', 'They fit together, but have different roles: Omnie Connect is the connector app being built to pull data. Omnie is where that data will be used to build reports.'],
-    ['Is the product available?', 'It is in development. There is no public connector download, onboarding flow or confirmed set of report types on this page yet.'],
-    ['What about the earlier Omnie apps?', 'Omnie is now an integration hub for professional tools. The earlier development and editing tools are no longer developed as Omnie, and are not evidence of the new connector’s capabilities.'],
+    ['Can I log in or connect e-conomic here?', 'No. This is a product page with no login. It does not connect to e-conomic and processes no accounting data. The connection is made from inside Omnie Project, through Omnie Connect.'],
+    ['Can Omnie change anything in our books?', 'No. Omnie Connect only reads. It never writes to the books, reads only when someone asks, and keeps no accounting data.'],
+    ['Where do our budgets live?', 'Budgets and the crew plan stay on your own computer.'],
+    ['Can we download Omnie Project?', 'Not yet. Omnie Project is in pilot with a first customer and in development. There is no public download or installer.'],
+    ['What are the figures on this page?', 'An example with fictional data. It shows how Omnie Project lays out a project, not a real customer’s finances.'],
+    ['What about the earlier Omnie apps?', 'The earlier development and editing tools are no longer developed as Omnie, and say nothing about what Omnie Project and Omnie Connect do.'],
   ],
-  closing: ['connect the data.', 'see the picture.'], closingText: 'One useful connection is a better starting point than a promise to connect everything.',
-  back: 'Back to the report example', skip: 'Skip to content', navigation: 'Primary',
+  closingLabel: 'omnie / budgets and books', closing: ['the budget and the books.', 'one place.'],
+  closingText: 'Omnie Project is in pilot with a first customer and in development. There is no public download yet.',
+  back: 'Back to the example', skip: 'Skip to content', navigation: 'Primary',
 };
-const money = (amount: number) => new Intl.NumberFormat(da ? 'da-DK' : 'en-GB', { maximumFractionDigits: 0 }).format(amount);
-const revenue = report.projects.reduce((sum, p) => sum + p.revenue, 0);
-const costs = report.projects.reduce((sum, p) => sum + p.costs, 0);
-const contribution = revenue - costs;
+
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const money = (amount: number) => number.format(Math.abs(amount));
+const signed = (amount: number) => (amount === 0 ? '0' : `${amount > 0 ? '+' : '−'}${money(amount)}`);
+const percent = (value: number) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value);
+const monthName = (month: string) => new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
+const asOf = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${report.asOf}-01T00:00:00Z`));
+
+const p = report.project;
+const selected = report.projects.find(item => item.id === p.id)!;
+const booked = Object.values(p.costTypes).reduce((sum, value) => sum + value, 0);
+const expected = selected.sold - selected.forecastCost;
+const budgeted = selected.sold - selected.budget;
+const peak = Math.max(...p.months.flatMap(m => [m.booked, m.invoiced]));
+const invoicedShare = Math.round((p.invoiced / selected.sold) * 100);
+const omnie = kit.brands.omnie;
 const alternates = [
   { lang: 'da', href: 'https://omnie.dk/' }, { lang: 'en', href: 'https://omnie.sh/' }, { lang: 'x-default', href: 'https://omnie.sh/' },
 ];
 ---
 <Lab lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={alternates}>
-  <div class="omnie-hero">
-    <div class="hero-copy">
-      <p class="label status-line"><span class="status-square" aria-hidden="true"></span>{t.status}</p>
+  <div class="o-hero">
+    <div class="o-hero__copy">
+      <p class="o-status"><span class="o-dot" aria-hidden="true"></span>{t.status}</p>
       <h1>{t.headline[0]}<br />{t.headline[1]}</h1>
       <p class="lede">{t.intro}</p>
-      <div class="actions"><a class="button button--primary" href="#reports">{t.primary}</a><a href="#how-it-works">{t.secondary} <span aria-hidden="true">↘</span></a></div>
-      <p class="hero-footnote">e-conomic → Omnie Connect → Omnie</p>
+      <div class="actions"><a class="button button--primary" href="#project">{t.primary}</a><a href="#connect">{t.secondary} <span aria-hidden="true">↘</span></a></div>
     </div>
-    <aside class="report-sketch" aria-label={t.sketch} data-report-example>
-      <div class="sketch-top"><span>{t.sketch}</span><span>01</span></div>
-      <h2>{t.projectOverview}</h2><p class="period">{t.period}</p>
-      <p class="big-number">{money(contribution)}<span>DKK</span></p><p class="metric-label">{t.contribution}</p>
-      <div class="mini-projects">{report.projects.map(project => <div class="mini-project"><div><span>{t.project} {project.id}</span><strong>{money(project.revenue - project.costs)}</strong></div><span class="bar-track"><span style={`width:${((project.revenue - project.costs) / contribution) * 100}%`}></span></span></div>)}</div>
-      <p class="demo-note">{t.fictional}</p>
-    </aside>
+    <div class="o-hero__mark" aria-hidden="true" set:html={symbolSvg(omnie, 320)} />
   </div>
+  <div class="o-asks"><p class="o-asks__label" id="asks-label">{t.questionsLabel}</p><ul class="o-questions" aria-labelledby="asks-label">{t.questions.map(question => <li>{question}</li>)}</ul></div>
 
   <section id="how-it-works" aria-labelledby="flow-title">
-    <p class="label">{t.focusLabel}</p><h2 id="flow-title">{t.focusTitle}</h2><p class="section-intro">{t.focusIntro}</p>
-    <ol class="flow">{t.steps.map(([name, role, text], index) => <li><p class="flow-index">0{index + 1} / {role}</p><h3>{name}</h3><p>{text}</p></li>)}</ol>
+    <p class="label">{t.flowLabel}</p><h2 id="flow-title">{t.flowTitle}</h2><p class="section-intro">{t.flowIntro}</p>
+    <ol class="o-flow">{t.steps.map(([name, role, text], index) => <li><p class="o-flow__role"><span class="o-num">0{index + 1}</span> {role}</p><h3>{name}</h3><p>{text}</p>{index < 2 && <span class="o-flow__arrow" aria-hidden="true">→</span>}</li>)}</ol>
   </section>
 
-  <section id="reports" aria-labelledby="reports-title">
-    <p class="label">{t.reportLabel}</p><h2 id="reports-title">{t.reportTitle}</h2><p class="section-intro">{t.reportIntro}</p>
-    <div class="report-workspace">
-      <div class="report-workspace-head"><span>omnie / {da ? 'rapporteksempel' : 'report example'}</span><span>{t.period}</span></div>
-      <div class="report-metrics">{[[t.revenue, revenue], [t.costs, costs], [t.result, contribution]].map(([label, value]) => <div><span>{label}</span><strong>{money(Number(value))}<small> DKK</small></strong></div>)}</div>
-      <details class="report-view" open><summary>{t.projectView}</summary><div class="table-wrap" tabindex="0" role="region" aria-label={t.projectOverview}><table><caption>{t.projectOverview} / {t.period}</caption><thead><tr><th scope="col">{t.project}</th><th scope="col">{t.revenue}</th><th scope="col">{t.costs}</th><th scope="col">{t.result}</th></tr></thead><tbody>{report.projects.map(project => <tr><th scope="row">{t.project} {project.id}</th><td>{money(project.revenue)}</td><td>{money(project.costs)}</td><td>{money(project.revenue - project.costs)}</td></tr>)}</tbody><tfoot><tr><th scope="row">{da ? 'I alt' : 'Total'}</th><td>{money(revenue)}</td><td>{money(costs)}</td><td>{money(contribution)}</td></tr></tfoot></table></div></details>
-      <details class="report-view" data-account-view><summary>{t.accountView}</summary><div class="table-wrap" tabindex="0" role="region" aria-label={t.accountsCaption}><table><caption>{t.accountsCaption}</caption><thead><tr><th scope="col">{t.account}</th><th scope="col">{t.amount} / DKK</th></tr></thead><tbody>{[[t.revenue, report.accounts.revenue], [t.materials, report.accounts.materials], [t.labour, report.accounts.labour]].map(([label, value]) => <tr><th scope="row">{label}</th><td>{money(Number(value))}</td></tr>)}</tbody></table></div></details>
-      <p class="report-caption">{t.formula}<br /><strong>{t.fictional}</strong></p>
+  <section id="project" aria-labelledby="project-title">
+    <p class="label">{t.projectLabel}</p><h2 id="project-title">{t.projectTitle}</h2><p class="section-intro">{t.projectIntro}</p>
+    <figure class="o-app" data-report-example>
+      <div class="o-app__bar"><span class="o-app__lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="o-app__name"><span class="o-app__mark" aria-hidden="true" set:html={symbolSvg(omnie, 14)} />Omnie Project</span><span class="o-app__tag">{t.example}</span></div>
+      <div class="o-app__body">
+        <div class="o-app__side">
+          <p class="o-app__side-head"><span>{t.projects}</span><span>{t.vsBudget}</span></p>
+          <ul>{report.projects.map(item => {
+            const delta = item.budget - item.forecastCost;
+            return <li class={item.id === p.id ? 'is-current' : undefined} aria-current={item.id === p.id ? 'true' : undefined}><span>{item.id} · {t.trades[item.trade]}</span><span class={`o-delta ${delta < 0 ? 'is-warn' : 'is-good'}`}>{signed(delta)}</span></li>;
+          })}</ul>
+        </div>
+        <div class="o-app__main">
+          <div class="o-app__head"><h3>{t.projectWord} {p.id} · {t.trades[selected.trade]}</h3><p>{t.asOf} {asOf} · DKK</p></div>
+          <dl class="o-figures">
+            {[[t.sold, selected.sold], [t.budget, selected.budget], [t.booked, booked], [t.invoiced, p.invoiced]].map(([label, value]) => <div><dt>{label}</dt><dd>{money(Number(value))}</dd></div>)}
+          </dl>
+          <div class="o-app__grid">
+            <div class="o-panel">
+              <h4>{t.ending}</h4>
+              <p class="o-panel__sub">{t.expected}</p>
+              <p class="o-big">{money(expected)} <span>{t.kr} · {percent(expected / selected.sold)} {t.ofRevenue}</span></p>
+              <p class="o-verdict"><span class="o-dot o-dot--warn" aria-hidden="true"></span>{t.verdict(money(budgeted - expected), money(budgeted))}</p>
+              <p class="o-why"><strong>{t.why}</strong> {t.whyText(money(p.overBudget.amount))}</p>
+              <p class="o-panel__sub o-panel__sub--gap">{t.progress}</p>
+              <div class="o-meter"><span>{t.done}</span><span class="o-track"><span style={`width:${p.workDone}%`}></span></span><span>{p.workDone} %</span></div>
+              <div class="o-meter"><span>{t.invoiced}</span><span class="o-track"><span style={`width:${invoicedShare}%`}></span></span><span>{invoicedShare} %</span></div>
+            </div>
+            <div class="o-panel">
+              <h4>{t.fromEconomic}</h4>
+              <table class="o-table"><caption class="o-panel__sub">{t.booked} / {t.costType}</caption>
+                <tbody>{Object.entries(p.costTypes).map(([type, value]) => <tr><th scope="row">{t.costTypes[type]}</th><td>{money(value)}</td></tr>)}</tbody>
+                <tfoot><tr><th scope="row">{t.total}</th><td>{money(booked)}</td></tr><tr><th scope="row">{t.invoiced}</th><td>{money(p.invoiced)}</td></tr></tfoot>
+              </table>
+              <p class="o-card"><span>{t.card}</span><span>{t.cardCost} {money(booked)} · {t.invoiced.toLowerCase()} {money(p.invoiced)}</span></p>
+            </div>
+          </div>
+          <div class="o-panel o-panel--months">
+            <h4 id="months-title">{t.months}</h4>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="months-title">
+              <table class="o-table o-months">
+                <thead><tr><th scope="col">{t.month}</th><th scope="col">{t.bookedMonth}</th><th scope="col">{t.invoiced}</th></tr></thead>
+                <tbody>{p.months.map(m => <tr><th scope="row">{monthName(m.month)}</th><td><span class="o-bar" style={`--w:${(m.booked / peak) * 100}%`}></span>{money(m.booked)}</td><td><span class="o-bar o-bar--invoiced" style={`--w:${(m.invoiced / peak) * 100}%`}></span>{money(m.invoiced)}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="o-app__note">{t.fictional}</figcaption>
+    </figure>
+    <div class="o-features">{t.features.map(([heading, items]) => <div><h3>{heading}</h3><ul>{items.map(item => <li>{item}</li>)}</ul></div>)}</div>
+  </section>
+
+  <section id="connect" aria-labelledby="connect-title">
+    <p class="label">{t.connectLabel}</p><h2 id="connect-title">{t.connectTitle}</h2><p class="section-intro">{t.connectIntro}</p>
+    <div class="o-connect">
+      <div><h3>{t.readsTitle}</h3><ul class="o-list">{t.reads.map(item => <li><span class="o-glyph" aria-hidden="true">←</span>{item}</li>)}</ul></div>
+      <div><h3>{t.neverTitle}</h3><ul class="o-list">{t.never.map(item => <li><span class="o-glyph" aria-hidden="true">×</span>{item}</li>)}</ul></div>
+      <div><h3>{t.keyTitle}</h3><p>{t.keyText}</p><p>{t.where} <a href="https://e-conomic.omnie.dk" rel="noopener">e-conomic.omnie.dk</a>.</p></div>
     </div>
-    <div class="report-directions">{t.directions.map(([heading, text]) => <div><h3>{heading}</h3><p>{text}</p></div>)}</div>
-  </section>
-
-  <section id="scope" aria-labelledby="scope-title">
-    <p class="label">{t.scopeLabel}</p><h2 id="scope-title">{t.scopeTitle}</h2><p class="section-intro">{t.scopeText}</p>
-    <div class="scope-grid"><div><h3>{t.now}</h3><ul>{t.nowItems.map(item => <li>{item}</li>)}</ul></div><div><h3>{t.later}</h3><ul>{t.laterItems.map(item => <li>{item}</li>)}</ul></div></div>
   </section>
 
   <section id="questions" aria-labelledby="questions-title">
     <h2 id="questions-title">{t.faqTitle}</h2><div class="questions">{t.faqs.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}</div>
   </section>
-  <section class="closing"><div><p class="label">omnie / integration hub</p><h2>{t.closing[0]}<br />{t.closing[1]}</h2><p>{t.closingText}</p></div><a href="#reports">{t.back} <span aria-hidden="true">↑</span></a></section>
+  <section class="closing"><div><p class="label">{t.closingLabel}</p><h2>{t.closing[0]}<br />{t.closing[1]}</h2><p>{t.closingText}</p></div><a href="#project">{t.back} <span aria-hidden="true">↑</span></a></section>
 </Lab>
 
 <style>
-  .omnie-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; padding-bottom: 68px; align-items: start; }
-  .status-line { display: flex; align-items: center; gap: 10px; margin: 0 0 30px; }
-  .status-square { width: 6px; height: 6px; background: var(--mark); flex: none; }
-  h1 { font-size: clamp(36px, 4.7vw, 58px); margin: 0; letter-spacing: -.055em; }
-  .lede { font-size: 16px; line-height: 1.8; }
-  .hero-footnote { font-size: 11px; color: var(--muted); margin: 34px 0 0; }
-  .actions { align-items: center; font-size: 12px; }
-  .report-sketch { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 18px 0 14px; margin-top: 5px; min-width: 0; }
-  .sketch-top, .report-workspace-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 10px; color: var(--muted); }
-  .report-sketch h2 { font-size: 18px; margin: 28px 0 3px; }
-  .period { font-size: 10px; color: var(--muted); margin: 0; }
-  .big-number { font-size: clamp(32px, 4vw, 45px); letter-spacing: -.05em; line-height: 1.15; margin: 28px 0 6px; }
-  .big-number span { font-size: 12px; letter-spacing: 0; margin-left: 12px; }
-  .metric-label { font-size: 11px; color: var(--muted); margin: 0; }
-  .mini-projects { margin-top: 26px; }
-  .mini-project { margin: 17px 0; font-size: 11px; }
-  .mini-project > div { display: flex; justify-content: space-between; gap: 12px; }
-  .mini-project strong { font-weight: 500; }
-  .bar-track { display: block; height: 3px; background: var(--rule); margin-top: 8px; }
-  .bar-track > span { display: block; height: 100%; background: var(--ink); }
-  .demo-note { font-size: 10px; line-height: 1.6; color: var(--muted); margin: 23px 0 0; }
+  .o-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding-bottom: 56px; }
+  .o-status { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; font-size: 12px; color: var(--muted); }
+  .o-dot { width: 7px; height: 7px; border-radius: 50%; background: #4fc88f; flex: none; }
+  .o-dot--warn { background: #e9b44c; }
+  h1 { font-size: clamp(38px, 6.2vw, 76px); line-height: 1.04; letter-spacing: -.06em; margin: 0; max-width: none; }
+  .lede { color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.8; max-width: 60ch; }
+  .actions { align-items: center; font-size: 13px; }
+  .o-hero__mark { color: var(--ink); width: clamp(200px, 26vw, 320px); }
+  .o-hero__mark :global(svg) { width: 100%; height: auto; }
+  .o-num { color: #85858d; font-variant-numeric: tabular-nums; font-size: 11px; }
+  .o-asks { border-top: 1px solid var(--rule-strong); padding: 22px 0 clamp(24px, 4vw, 40px); }
+  .o-asks__label { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .o-questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  .o-questions li { font-size: 16px; line-height: 1.45; font-weight: 600; letter-spacing: -.02em; }
   .section-intro { max-width: 68ch; color: var(--muted); font-size: 14px; line-height: 1.8; }
   section > .label { margin: 0 0 18px; }
-  .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 34px 0 0; gap: 32px; }
-  .flow li { border-top: 1px solid var(--rule); padding-top: 20px; }
-  .flow-index { font-size: 10px; color: var(--muted); margin: 0 0 18px; }
-  .flow h3 { font-size: 19px; margin: 0 0 12px; }
-  .flow li > p:last-child, .report-directions p { font-size: 12px; color: var(--muted); line-height: 1.85; margin: 0; }
-  .report-workspace { margin-top: 32px; border-top: 2px solid var(--ink); }
-  .report-workspace-head { padding: 16px 0; border-bottom: 1px solid var(--rule); }
-  .report-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 26px 0; }
-  .report-metrics > div > span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
-  .report-metrics strong { font-size: clamp(21px, 2.7vw, 30px); font-weight: 500; letter-spacing: -.04em; }
-  .report-metrics small { font-size: 10px; letter-spacing: 0; }
+  .o-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 34px 0 0; gap: 40px; }
+  .o-flow li { position: relative; border-top: 1px solid var(--ink); padding-top: 20px; }
+  .o-flow__role { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
+  .o-flow h3 { font-size: 20px; margin: 0 0 12px; letter-spacing: -.03em; }
+  .o-flow li > p:last-of-type { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0; }
+  .o-flow__arrow { position: absolute; top: -13px; right: -32px; font-size: 16px; color: var(--muted); background: var(--paper); padding: 0 6px; line-height: 24px; }
+
+  /* The product, as the app draws it (DESIGN.md "The Quiet Ledger"): system font, tabular figures, hairlines. */
+  .o-app { margin: 34px 0 0; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; background: #141416; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f4f4f5; }
+  .o-app h3, .o-app h4 { font-family: inherit; }
+  .o-app__bar { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); font-size: 12.5px; color: #ababb2; background: #0a0a0b; }
+  .o-app__lights { display: flex; gap: 7px; }
+  .o-app__lights i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2e; }
+  .o-app__name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #f4f4f5; }
+  .o-app__mark { color: #f4f4f5; display: inline-flex; }
+  .o-app__tag { margin-left: auto; font-size: 11px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 6px; padding: 2px 8px; }
+  .o-app__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+  .o-app__side { background: #0a0a0b; border-right: 1px solid rgba(255, 255, 255, .07); padding: 16px 10px; font-size: 13px; }
+  .o-app__side-head { display: flex; justify-content: space-between; gap: 8px; margin: 0 6px 10px; font-size: 11px; color: #85858d; }
+  .o-app__side ul { list-style: none; margin: 0; padding: 0; }
+  .o-app__side li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 6px; border-radius: 8px; color: #ababb2; }
+  .o-app__side li.is-current { background: rgba(255, 255, 255, .06); color: #f4f4f5; }
+  .o-delta { font-size: 12px; }
+  .o-delta.is-warn { color: #e9b44c; }
+  .o-delta.is-good { color: #4fc88f; }
+  .o-app__main { padding: 22px 24px 24px; min-width: 0; }
+  .o-app__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+  .o-app__head h3 { font-size: 22px; font-weight: 650; letter-spacing: -.025em; margin: 0; }
+  .o-app__head p { margin: 0; font-size: 12.5px; color: #85858d; }
+  .o-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; padding: 18px 0; border-block: 1px solid rgba(255, 255, 255, .07); }
+  .o-figures dt { font-size: 12px; color: #85858d; margin-bottom: 4px; }
+  .o-figures dd { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .o-app__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 0 32px; }
+  .o-panel { padding-top: 20px; min-width: 0; }
+  .o-panel h4 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .o-panel__sub { font-size: 12px; color: #85858d; margin: 0 0 4px; text-align: left; }
+  .o-panel__sub--gap { margin-top: 18px; }
+  .o-big { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; margin: 0 0 10px; }
+  .o-big span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: #ababb2; }
+  .o-verdict { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin: 0 0 6px; }
+  .o-verdict .o-dot { transform: translateY(-1px); }
+  .o-why { font-size: 13px; color: #ababb2; margin: 0; }
+  .o-why strong { color: #f4f4f5; font-weight: 600; }
+  .o-meter { display: grid; grid-template-columns: 82px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 12.5px; color: #ababb2; margin-top: 8px; }
+  .o-meter > span:last-child { text-align: right; color: #f4f4f5; }
+  .o-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .o-track > span { display: block; height: 100%; background: rgba(255, 255, 255, .4); }
+  .o-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .o-table caption { padding-bottom: 6px; }
+  .o-table th, .o-table td { padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); font-weight: 400; text-align: right; white-space: nowrap; font-size: 13px; }
+  .o-table th:first-child { text-align: left; color: #ababb2; }
+  .o-table tfoot th, .o-table tfoot td { font-weight: 600; color: #f4f4f5; }
+  .o-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: #85858d; margin: 12px 0 0; }
+  .o-panel--months { margin-top: 6px; }
+  .table-wrap { overflow-x: auto; width: 100%; }
+  .table-wrap:focus-visible { outline-offset: 2px; }
+  .o-months thead th { font-size: 12px; color: #85858d; }
+  .o-months td { width: 42%; }
+  .o-bar { display: inline-block; vertical-align: middle; height: 6px; width: calc(var(--w) * .6); max-width: 60%; margin-right: 10px; border-radius: 3px; background: rgba(255, 255, 255, .4); }
+  .o-bar--invoiced { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+  .o-app__note { padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .07); font-size: 12px; color: #ababb2; background: #0a0a0b; }
+
+  .o-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
+  .o-features > div { border-top: 1px solid var(--rule-strong); padding-top: 18px; }
+  .o-features h3 { font-size: 14px; margin: 0 0 10px; }
+  .o-features ul { margin: 0; padding: 0; list-style: none; }
+  .o-features li { font-size: 12.5px; color: var(--muted); line-height: 1.75; margin-bottom: 8px; }
+
+  .o-connect { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; }
+  .o-connect > div { border-top: 1px solid var(--rule-strong); padding-top: 18px; }
+  .o-connect h3 { font-size: 14px; margin: 0 0 12px; }
+  .o-connect p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .o-connect a { color: var(--ink); white-space: nowrap; }
+  .o-list { list-style: none; margin: 0; padding: 0; }
+  .o-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); font-size: 13px; line-height: 1.7; margin-bottom: 10px; }
+  .o-glyph { color: var(--muted); }
+
   details { border-top: 1px solid var(--rule); }
-  summary { cursor: pointer; padding: 18px 0; font-size: 13px; font-weight: 600; min-height: 44px; }
+  summary { cursor: pointer; padding: 16px 0; font-size: 14px; font-weight: 600; min-height: 44px; }
   summary::marker { color: var(--muted); }
-  .table-wrap { overflow-x: auto; width: 100%; margin: 0 0 24px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  caption { text-align: left; font-size: 10px; color: var(--muted); padding-bottom: 12px; }
-  td, th { padding: 13px 9px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
-  th:first-child { text-align: left; padding-left: 0; }
-  th { font-weight: 500; }
-  tfoot { font-weight: 600; }
-  .report-caption { padding: 18px 0 0; border-top: 1px solid var(--rule); font-size: 11px; line-height: 1.9; color: var(--muted); }
-  .report-caption strong { font-weight: 400; }
-  .report-directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 38px; }
-  .report-directions h3 { font-size: 13px; margin: 0 0 12px; }
-  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 32px; }
-  .scope-grid > div { border-top: 1px solid var(--rule); padding-top: 20px; }
-  .scope-grid h3 { font-size: 13px; margin: 0; }
-  .scope-grid ul { padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 2.2; }
   .questions { margin-top: 26px; border-bottom: 1px solid var(--rule); }
-  .questions p { max-width: 76ch; margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+  .questions p { max-width: 72ch; margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.8; }
   .closing { display: flex; justify-content: space-between; align-items: end; gap: 36px; }
-  .closing h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; }
-  .closing p:not(.label) { max-width: 48ch; color: var(--muted); font-size: 12px; }
-  .closing > a { font-size: 12px; white-space: nowrap; }
-  @media (max-width: 850px) { .omnie-hero { grid-template-columns: 1fr; gap: 42px; } .hero-copy { max-width: 68ch; } .report-sketch { max-width: 550px; width: 100%; } }
-  @media (max-width: 640px) {
-    .omnie-hero { padding-bottom: 42px; } h1 { font-size: clamp(30px, 8.8vw, 46px); }
-    .flow, .report-directions, .scope-grid { grid-template-columns: 1fr; gap: 26px; }
-    .report-metrics { grid-template-columns: 1fr; gap: 18px; } .report-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-    .report-metrics strong { font-size: 25px; white-space: nowrap; } .report-metrics > div > span { font-size: 10px; }
+  .closing h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -.045em; }
+  .closing p:not(.label) { max-width: 52ch; color: var(--muted); font-size: 13px; }
+  .closing > a { font-size: 13px; white-space: nowrap; }
+
+  @media (max-width: 1000px) {
+    .o-questions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .o-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .o-app__body { grid-template-columns: 1fr; }
+    .o-app__side { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+    .o-app__side ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  }
+  @media (max-width: 820px) {
+    .o-hero { grid-template-columns: 1fr; gap: 0; }
+    .o-hero__mark { order: -1; width: 88px; margin-bottom: 28px; }
+    .o-flow, .o-connect { grid-template-columns: 1fr; gap: 30px; }
+    .o-flow__arrow { display: none; }
+    .o-app__grid { grid-template-columns: 1fr; }
+    .o-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .o-questions { grid-template-columns: 1fr; gap: 8px; }
+    .o-features { grid-template-columns: 1fr; gap: 24px; }
+    .o-app__side ul { grid-template-columns: 1fr; }
+    .o-app__main { padding: 18px 14px 18px; }
+    .o-figures dd { font-size: 18px; }
+    .o-big { font-size: 28px; }
+    .o-big span { display: block; margin-top: 4px; }
+    .o-bar { display: none; }
+    .o-months td { width: auto; }
+    .o-months th, .o-months td { font-size: 12px; padding-left: 6px; }
+    .o-app__bar { padding: 10px 12px; }
+    .o-app__lights { display: none; }
     .closing { align-items: start; flex-direction: column; gap: 15px; }
-    .actions { align-items: start; flex-direction: column; } .hero-footnote { font-size: 10px; }
+    .actions { align-items: start; flex-direction: column; }
   }
 </style>
