@@ -210,7 +210,7 @@ const alternates = [
     <div class="o-connect">
       <div><h3>{t.readsTitle}</h3><ul class="o-list">{t.reads.map(item => <li><span class="o-glyph" aria-hidden="true">←</span>{item}</li>)}</ul></div>
       <div><h3>{t.neverTitle}</h3><ul class="o-list">{t.never.map(item => <li><span class="o-glyph" aria-hidden="true">×</span>{item}</li>)}</ul></div>
-      <div><h3>{t.keyTitle}</h3><p>{t.keyText}</p><p>{t.where} <a href="https://e-conomic.omnie.dk" rel="noopener">e-conomic.omnie.dk</a>.</p></div>
+      <div><h3>{t.keyTitle}</h3><p>{t.keyText}</p><p>{t.where} <a class="host" href="https://e-conomic.omnie.dk" rel="noopener">e-conomic.omnie.dk</a>.</p></div>
     </div>
   </section>
 
@@ -355,4 +355,6 @@ const alternates = [
     .closing { align-items: start; flex-direction: column; gap: 15px; }
     .actions { align-items: start; flex-direction: column; }
   }
+  /* A host name is one word: it never breaks at its hyphen. */
+  .host { white-space: nowrap; }
 </style>
