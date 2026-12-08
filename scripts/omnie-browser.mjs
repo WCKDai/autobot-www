@@ -17,13 +17,15 @@ try {
   if (shots) await mkdir(shots, { recursive: true });
   for (const [key, domain, lang] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk', 'omnie.dk', 'da']]) {
     const root = resolve(fileURLToPath(new URL(`../dist/${key}/`, import.meta.url)));
+    // Serve with the site's own Content-Security-Policy, so the islands are proven to run under it.
+    const csp = (await readFile(resolve(root, '_headers'), 'utf8')).match(/^\s*Content-Security-Policy: (.+)$/m)[1];
     const server = createServer(async (request, response) => {
       try {
         let path = resolve(root, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
         assert(path === root || path.startsWith(root + sep));
         if ((await stat(path)).isDirectory()) path = resolve(path, 'index.html');
-        const types = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-        response.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream' });
+        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+        response.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Content-Security-Policy': csp });
         response.end(await readFile(path));
       } catch { response.writeHead(404); response.end('Not found'); }
     });
@@ -36,45 +38,102 @@ try {
           const page = await context.newPage();
           const failures = [];
           page.on('pageerror', error => failures.push(error.message));
+          // A CSP violation or a hydration mismatch is a console error.
+          page.on('console', message => { if (message.type() === 'error') failures.push(`console: ${message.text()}`); });
           page.on('response', response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
           page.on('requestfailed', request => failures.push(request.failure()?.errorText));
-          page.on('request', request => { if (!request.url().startsWith(origin + '/')) failures.push(`External request: ${request.url()}`); });
+          page.on('request', request => {
+            if (!request.url().startsWith(origin + '/')) failures.push(`External request: ${request.url()}`);
+            if (['fetch', 'xhr', 'websocket', 'eventsource'].includes(request.resourceType())) failures.push(`API call: ${request.url()}`);
+          });
           assert((await page.goto(origin, { waitUntil: 'networkidle' })).ok());
           await page.evaluate(() => document.fonts.ready);
           assert.equal(await page.locator('html').getAttribute('lang'), lang);
           assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://${domain}/`);
           assert.equal(await page.locator('h1').count(), 1);
-          assert.equal(await page.locator('script, form').count(), 0, 'No onboarding, trackers or financial API calls');
+          assert.equal(await page.locator('form').count(), 0, 'No onboarding or sign-in');
+          assert.equal(await page.locator('script[src]').count(), 0, 'No script loads from a URL; islands load first-party modules from /_astro/');
+          // An island is ready when React has attached its handlers to the control (Astro drops `ssr` when it starts).
+          const hydrate = async (island, control) => {
+            await page.locator(island).scrollIntoViewIfNeeded();
+            await page.waitForFunction(s => { const element = document.querySelector(s); return element && Object.keys(element).some(k => k.startsWith('__reactProps')); }, `${island} ${control}`);
+          };
+          const ringed = locator => locator.evaluate(element => { const style = getComputedStyle(element); return style.boxShadow !== 'none' || style.outlineStyle !== 'none'; });
           assert((await page.locator('[data-report-example]').innerText()).includes(lang === 'da' ? 'fiktive data' : 'fictional data'));
           await page.keyboard.press('Tab');
           assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#main', 'Skip link is first keyboard stop');
+          assert((await page.locator('a[href="#main"]').boundingBox()).width > 40, 'The skip link shows when focused');
           await page.getByRole('link', { name: lang === 'da' ? 'Se Omnie Project' : 'See Omnie Project', exact: true }).click();
           assert(page.url().endsWith('#project'));
+          // The example's tabs, by keyboard: arrow keys move between views, and the months table stays scrollable.
+          await hydrate('[data-report-example] astro-island', '[role="tab"]');
+          const tabs = page.locator('[data-report-example] [role="tab"]');
+          assert.equal(await tabs.count(), 3);
+          await tabs.first().focus();
+          // Radix moves focus on the next tick, so each step waits for the tab it lands on.
+          for (const index of [1, 2]) {
+            await page.keyboard.press('ArrowRight');
+            await page.waitForFunction(i => document.querySelectorAll('[data-report-example] [role="tab"]')[i]?.getAttribute('aria-selected') === 'true', index, { timeout: 2000 })
+              .catch(() => assert.fail(`ArrowRight does not reach tab ${index + 1}`));
+          }
+          assert.equal(await tabs.nth(2).evaluate(element => document.activeElement === element), true, 'Tabs move with the arrow keys');
+          assert(await ringed(tabs.nth(2)), 'A focused tab shows its ring');
           const tableRegion = page.locator('[data-report-example] .table-wrap').first();
+          assert(await tableRegion.isVisible(), 'The months view shows');
           assert.equal(await tableRegion.getAttribute('tabindex'), '0', 'Narrow tables remain keyboard-scrollable');
           await tableRegion.focus();
           assert.equal(await tableRegion.evaluate(element => document.activeElement === element), true);
-          const connectLink = page.locator('.nav a[href="/#connect"]');
+          assert.equal(await page.locator('[data-report-example] [role="tabpanel"]:visible').count(), 1, 'One view at a time');
+          const connectLink = page.getByRole('navigation', { name: lang === 'da' ? 'Hovednavigation' : 'Primary' }).locator('a[href="/#connect"]');
           await connectLink.focus();
           await page.keyboard.press('Enter');
           await page.waitForURL(/#connect$/);
           assert(await page.locator('#connect').isVisible(), 'Omnie Connect section is reachable from the keyboard');
           assert.equal(await page.locator('#connect a[href="https://e-conomic.omnie.dk"]').count(), 1);
-          // Ink-first in every browser scheme, with AA text contrast on the ground.
+          // Ink-first in every browser scheme, with AA contrast for every visible piece of text, the example included,
+          // against the surface it actually sits on (cards and translucent bars composited over the ground).
           const contrast = await page.evaluate(() => {
-            const rgb = value => value.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 1;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            const rgba = color => { context.clearRect(0, 0, 1, 1); context.fillStyle = color; context.fillRect(0, 0, 1, 1); const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+            const over = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
             const lum = ([r, g, b]) => [r, g, b].map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-            const ground = lum(rgb(getComputedStyle(document.body).backgroundColor));
-            const ratio = element => { const l = lum(rgb(getComputedStyle(element).color)); return (Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05); };
-            const texts = [...document.querySelectorAll('main p, main li, main h2, main summary, .nav a, .footer p')].filter(element => element.closest('[data-report-example]') === null);
-            return { ground: getComputedStyle(document.body).backgroundColor, worst: Math.min(...texts.map(ratio)) };
+            const surface = element => {
+              const layers = [];
+              for (let node = element; node; node = node.parentElement) layers.push(rgba(getComputedStyle(node).backgroundColor));
+              return layers.reverse().reduce((under, layer) => over(layer, under), [255, 255, 255]);
+            };
+            const texts = [...document.querySelectorAll('main *, header *, footer *')].filter(element =>
+              [...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
+            let worst = { ratio: Infinity };
+            for (const element of texts) {
+              const ground = surface(element);
+              const ink = over(rgba(getComputedStyle(element).color), ground);
+              const [a, b] = [lum(ink), lum(ground)];
+              const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+              if (ratio < worst.ratio) worst = { ratio, text: element.textContent.trim().slice(0, 40) };
+            }
+            return { ground: getComputedStyle(document.body).backgroundColor, count: texts.length, worst };
           });
           assert.equal(contrast.ground, 'rgb(14, 14, 16)', 'Omnie is ink-first');
-          assert(contrast.worst >= 4.5, `text contrast ${contrast.worst.toFixed(2)} is below AA`);
-          const faq = page.locator('#questions details').first();
-          await faq.locator('summary').focus();
+          assert(contrast.count > 100, `checked ${contrast.count} text elements`);
+          assert(contrast.worst.ratio >= 4.5, `text contrast ${contrast.worst.ratio.toFixed(2)} is below AA: "${contrast.worst.text}"`);
+          // The FAQ, by keyboard: Enter opens an answer and closes it again.
+          await hydrate('#questions astro-island', '[data-slot="accordion-trigger"]');
+          const trigger = page.locator('#questions [data-slot="accordion-trigger"]').first();
+          const answer = page.locator('#questions [data-slot="accordion-content"]').first();
+          assert.equal(await answer.isVisible(), false, 'Answers start closed');
+          assert.match(await answer.textContent(), lang === 'da' ? /uden login/ : /no login/, 'A closed answer is still in the page');
+          await trigger.focus();
+          assert(await ringed(trigger), 'A focused question shows its ring');
           await page.keyboard.press('Enter');
-          assert.notEqual(await faq.getAttribute('open'), null, 'FAQ opens with the keyboard');
+          assert.equal(await trigger.getAttribute('aria-expanded'), 'true', 'FAQ opens with the keyboard');
+          await answer.waitFor({ state: 'visible', timeout: 2000 }).catch(() => assert.fail('The answer shows'));
+          await page.keyboard.press('Enter');
+          assert.equal(await trigger.getAttribute('aria-expanded'), 'false', 'FAQ closes with the keyboard');
+          // Reduced motion: no transitions or animations to speak of.
+          assert(parseFloat(await trigger.evaluate(element => getComputedStyle(element).transitionDuration)) < 0.001, 'prefers-reduced-motion stops transitions');
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'No horizontal document overflow');
           assert.deepEqual(failures, [], `${key}/${width}/${colorScheme}`);
           await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
@@ -82,7 +141,7 @@ try {
             await page.screenshot({ path: resolve(shots, `${key}-${width}-${colorScheme}.png`) });
             if (width === 1440 && colorScheme === 'light') await page.screenshot({ path: resolve(shots, `${key}-full.png`), fullPage: true });
           }
-          console.log(`PASS ${domain}: ${width}px/${colorScheme}, locale, keyboard, project example, Connect section, AA contrast, first-party assets, no overflow`);
+          console.log(`PASS ${domain}: ${width}px/${colorScheme}, locale, keyboard (skip link, tabs, FAQ, focus rings), project example, Connect section, AA contrast (${contrast.count} texts, worst ${contrast.worst.ratio.toFixed(2)}), CSP, first-party assets, no API calls, reduced motion, no overflow`);
         } finally { await context.close(); }
       }
     } finally { await new Promise(done => server.close(done)); }
