@@ -35,7 +35,7 @@ try {
         let file = resolve(root, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
         assert(file === root || file.startsWith(root + sep));
         if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
-        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
         response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
         response.end(await readFile(file));
       } catch { missing.add(request.url); response.writeHead(404); response.end('Not found'); }
@@ -57,7 +57,7 @@ try {
           assert(response.ok(), `${site.name}/${name}: failed homepage`);
           await page.evaluate(() => document.fonts.ready);
           assert.equal(await page.locator('h1').count(), 1, `${site.name}: one main heading`);
-          if (site.brandKey !== 'tinyrex') assert(await page.locator('a[href="https://creed.sh"],a[href="./creed.md"]').count(), `${site.name}: missing Creed`);
+          if (site.brandKey !== 'tinyrex' && site.brandKey !== 'omnie') assert(await page.locator('a[href="https://creed.sh"],a[href="./creed.md"]').count(), `${site.name}: missing Creed`);
           const metrics = await page.evaluate(() => ({
             width: innerWidth, scroll: document.documentElement.scrollWidth,
             background: getComputedStyle(document.body).backgroundColor,
@@ -101,22 +101,30 @@ try {
               { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
               { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
             ]);
-            await page.goto(`http://127.0.0.1:${server.address().port}/brand/`, { waitUntil: 'networkidle' });
-            const own = kit.brands[site.brandKey];
-            assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on paper' }).locator('code').textContent(), own.onPaper);
-            assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on ink' }).locator('code').textContent(), own.onInk);
-            const family = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Brand', exact: true }) });
-            for (const brand of Object.values(kit.brands)) {
-              const row = family.getByRole('row').filter({ has: page.getByText(brand.name, { exact: true }) });
-              assert.deepEqual(await row.locator('code').allTextContents(), [brand.onPaper, brand.onInk]);
+            if (site.brandKey === 'omnie') {
+              // omnie.dk and omnie.sh are standalone: no family brand page (scripts/postbuild.mjs leaves it out).
+              const brand = await page.request.get(`http://127.0.0.1:${server.address().port}/brand/`);
+              assert.equal(brand.status(), 404, `${site.name}: serves the family brand page`);
+              missing.delete('/brand/');
+              console.log(`PASS ${site.name}/brand/${name}: no family brand page`);
+            } else {
+              await page.goto(`http://127.0.0.1:${server.address().port}/brand/`, { waitUntil: 'networkidle' });
+              const own = kit.brands[site.brandKey];
+              assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on paper' }).locator('code').textContent(), own.onPaper);
+              assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on ink' }).locator('code').textContent(), own.onInk);
+              const family = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Brand', exact: true }) });
+              for (const brand of Object.values(kit.brands)) {
+                const row = family.getByRole('row').filter({ has: page.getByText(brand.name, { exact: true }) });
+                assert.deepEqual(await row.locator('code').allTextContents(), [brand.onPaper, brand.onInk]);
+              }
+              const expected = colorScheme === 'dark' ? kit.brands.wckd.onInk : kit.brands.wckd.onPaper;
+              const actual = await page.locator('.kit-inline').first().evaluate(el => getComputedStyle(el).color);
+              const rgb = expected.slice(1).match(/../g).map(v => parseInt(v, 16));
+              assert.equal(actual, `rgb(${rgb.join(', ')})`, `${site.name}/${name}: surface-specific family symbol`);
+              assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${site.name}/${name}: brand overflow`);
+              if (shots) await page.screenshot({ path: resolve(shots, `${site.name}-brand-${name}.png`) });
+              console.log(`PASS ${site.name}/brand/${name}: both canonical shades and dark-surface symbol`);
             }
-            const expected = colorScheme === 'dark' ? kit.brands.wckd.onInk : kit.brands.wckd.onPaper;
-            const actual = await page.locator('.kit-inline').first().evaluate(el => getComputedStyle(el).color);
-            const rgb = expected.slice(1).match(/../g).map(v => parseInt(v, 16));
-            assert.equal(actual, `rgb(${rgb.join(', ')})`, `${site.name}/${name}: surface-specific family symbol`);
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${site.name}/${name}: brand overflow`);
-            if (shots) await page.screenshot({ path: resolve(shots, `${site.name}-brand-${name}.png`) });
-            console.log(`PASS ${site.name}/brand/${name}: both canonical shades and dark-surface symbol`);
           }
           assert.deepEqual(errors, [], `${site.name}/${name}: page, module or resource errors`);
         } finally { await context.close(); }

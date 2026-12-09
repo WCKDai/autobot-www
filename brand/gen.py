@@ -36,9 +36,9 @@ def runs(rows, px, ox, oy, fill):
             x = x2
     return "".join(out)
 
-def svg(w, h, body, label, view=None):
+def svg(w, h, body, label, view=None, rendering="crispEdges"):
     v = view or f"0 0 {w} {h}"
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{v}" role="img" aria-label="{label}" shape-rendering="crispEdges"><title>{label}</title>{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{v}" role="img" aria-label="{label}" shape-rendering="{rendering}"><title>{label}</title>{body}</svg>\n'
 
 def vector(out, b):
     """A brand with a vector `symbol` (one flat path, its own paper and ink colors) instead of its pixel glyph:
@@ -48,28 +48,28 @@ def vector(out, b):
     def mark(size, x, y, fill):
         return f'<path transform="translate({x:g} {y:g}) scale({size / vb:g})" d="{s["d"]}" fill="{fill}" shape-rendering="geometricPrecision"/>'
     for mode, col, ink in (("paper", s["paper"], N["ink"]), ("ink", s["ink"], N["bone"])):
-        open(f"{out}/symbol-{mode}.svg", "w").write(svg(96, 96, mark(96, 0, 0, col), b["name"]))
+        open(f"{out}/symbol-{mode}.svg", "w").write(svg(96, 96, mark(96, 0, 0, col), b["name"], rendering="geometricPrecision"))
         d, end = text_path(name, 28 + 10, 33)
-        open(f"{out}/wordmark-{mode}.svg", "w").write(svg(int(end + 2), 44, mark(28, 0, 8, col) + f'<path d="{d}" fill="{ink}" shape-rendering="geometricPrecision"/>', b["name"]))
+        open(f"{out}/wordmark-{mode}.svg", "w").write(svg(int(end + 2), 44, mark(28, 0, 8, col) + f'<path d="{d}" fill="{ink}" shape-rendering="geometricPrecision"/>', b["name"], rendering="geometricPrecision"))
     # App icon: like the app's own, the light mark on the dark ground, flat (no gradient), full bleed.
-    open(f"{out}/icon.svg", "w").write(svg(1024, 1024, f'<rect width="1024" height="1024" fill="{s["paper"]}"/>' + mark(640, 192, 192, s["ink"]), b["name"]))
+    open(f"{out}/icon.svg", "w").write(svg(1024, 1024, f'<rect width="1024" height="1024" fill="{s["paper"]}"/>' + mark(680, 172, 172, s["ink"]), b["name"], rendering="geometricPrecision"))
     fav = (f'<style>path{{fill:{s["paper"]}}}@media (prefers-color-scheme: dark){{path{{fill:{s["ink"]}}}}}</style>'
            + mark(16, 0, 0, s["paper"]))
-    open(f"{out}/favicon.svg", "w").write(svg(16, 16, fav, b["name"]))
+    open(f"{out}/favicon.svg", "w").write(svg(16, 16, fav, b["name"], rendering="geometricPrecision"))
     # Social preview: the dark ground, the mark, the name and the domain.
     og = f'<rect width="1200" height="630" fill="{s["paper"]}"/>' + mark(200, 96, 110, s["ink"])
     nd, _ = text_path(name, 96, 430, 76)
     og += f'<path d="{nd}" fill="{s["ink"]}" shape-rendering="geometricPrecision"/>'
     dd, _ = text_path(b["domain"], 96, 500, 28)
     og += f'<path d="{dd}" fill="{N["ash"]}" shape-rendering="geometricPrecision"/>'
-    open(f"{out}/og.svg", "w").write(svg(1200, 630, og, b["name"]))
+    open(f"{out}/og.svg", "w").write(svg(1200, 630, og, b["name"], rendering="geometricPrecision"))
     # The motif, when the symbol has one (Omnie's curl): on paper and on ink, at its own proportions, 96 px tall.
     if "curl" in s:
         c = s["curl"]
         cw, ch = (float(v) for v in c["viewBox"].split()[2:])
         for mode, col in (("paper", s["paper"]), ("ink", s["ink"])):
             body = f'<path d="{c["d"]}" fill="{col}" shape-rendering="geometricPrecision"/>'
-            open(f"{out}/curl-{mode}.svg", "w").write(svg(round(96 * cw / ch), 96, body, f'{b["name"]} curl', c["viewBox"]))
+            open(f"{out}/curl-{mode}.svg", "w").write(svg(round(96 * cw / ch), 96, body, f'{b["name"]} curl', c["viewBox"], rendering="geometricPrecision"))
 
 for key, b in kit["brands"].items():
     out = os.path.join(ROOT, "public/brand", key)

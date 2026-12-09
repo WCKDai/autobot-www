@@ -71,7 +71,13 @@ for (const site of SITES) {
   const dist = join(ROOT, 'dist', site);
   if (!existsSync(dist)) continue;
   const required = ['404.html', 'apple-touch-icon.png', '_headers', 'robots.txt', 'sitemap.xml'];
-  if (site !== 'autobot') required.push('install.sh');
+  const omnie = site === 'omnie' || site === 'omnie-dk';
+  if (site !== 'autobot' && !omnie) required.push('install.sh');
+  // The Omnie sites serve no installer: omnie.dk/install.sh must not be the family's.
+  if (omnie && existsSync(join(dist, 'install.sh'))) {
+    failures += 1;
+    console.log(`✗ ${site}: serves install.sh`);
+  }
   for (const file of required) {
     if (!existsSync(join(dist, file))) {
       failures += 1;
