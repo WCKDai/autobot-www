@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The Omnie social cards, one per site (scripts/build-og-omnie.mjs): ?site=omnie (omnie.sh) or ?site=omnie-dk (omnie.dk). -->
+<style>
+  @font-face { font-family: 'Inter'; src: url('../public/fonts/lab/inter-latin.woff2') format('woff2'); font-weight: 400 700; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../public/fonts/lab/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 400 700; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #0E0E10; color: #FAFAFA; padding: 72px 88px 64px;
+    font-family: 'Inter', sans-serif; display: flex; flex-direction: column; position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 20% 30%, #000 20%, transparent 75%);
+  }
+  .top { display: flex; align-items: center; gap: 22px; position: relative; }
+  .top svg { width: 92px; height: 92px; fill: #FFFFFF; }
+  .top b { font-size: 64px; font-weight: 600; letter-spacing: -0.04em; }
+  h1 { position: relative; margin-top: 64px; font-size: 76px; line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; }
+  .sub { position: relative; margin-top: 22px; font-size: 26px; line-height: 1.4; color: #A1A1AA; max-width: 940px; }
+  .bottom {
+    position: relative; margin-top: auto; display: flex; justify-content: space-between; align-items: baseline;
+    padding-top: 22px; border-top: 1px solid #27272A; font-family: 'JetBrains Mono', monospace;
+  }
+  .domain { font-size: 28px; color: #FAFAFA; }
+  .apps { font-size: 17px; color: #A1A1AA; }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="top"><svg id="mark" viewBox="0 0 800 800" aria-hidden="true"><path id="mark-path"/></svg><b>omnie</b></div>
+<h1 id="headline"></h1>
+<p class="sub" id="sub"></p>
+<div class="bottom"><span class="domain" id="domain"></span><span class="apps">Omnie Project · Omnie Connect</span></div>
+<script>
+  const COPY = {
+    omnie: { domain: 'omnie.sh', lang: 'en', headline: 'Every project.<br>One overview.', sub: 'Budgets and e-conomic in one overview, for Danish contractors.' },
+    'omnie-dk': { domain: 'omnie.dk', lang: 'da', headline: 'Hvert projekt.<br>Ét overblik.', sub: 'Budgetter og e-conomic i ét overblik, for danske entreprenører.' },
+  };
+  const site = COPY[new URLSearchParams(location.search).get('site')];
+  if (!site) throw new Error('?site=omnie or ?site=omnie-dk');
+  document.documentElement.lang = site.lang;
+  document.getElementById('headline').innerHTML = site.headline;
+  document.getElementById('sub').textContent = site.sub;
+  document.getElementById('domain').textContent = site.domain;
+  window.ready = fetch('../brand/kit.json').then(r => r.json()).then(kit => {
+    const symbol = kit.brands.omnie.symbol;
+    document.getElementById('mark').setAttribute('viewBox', symbol.viewBox);
+    document.getElementById('mark-path').setAttribute('d', symbol.d);
+    return document.fonts.ready;
+  });
+</script>
+</body>
+</html>

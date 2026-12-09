@@ -61,7 +61,12 @@ if (KEY === 'omnie' || KEY === 'omnie-dk') {
 
 // A tiny 32px PNG for clients that dislike SVG favicons.
 await sharp(Buffer.from(iconSvg)).resize(32, 32).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'favicon-32.png'));
-await sharp(ogSvg).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'og.png'));
+// Each Omnie site has its own card, with its own domain (pnpm og:omnie); every other site rasterizes its kit's og.svg.
+if (KEY === 'omnie' || KEY === 'omnie-dk') {
+  await copyFile(resolve(ROOT, 'src/assets/omnie/og', `${KEY === 'omnie-dk' ? 'omnie.dk' : 'omnie.sh'}.png`), resolve(DIST, 'og.png'));
+} else {
+  await sharp(ogSvg).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'og.png'));
+}
 console.log('→ og.png (1200×630)');
 console.log('→ favicon-32.png');
 

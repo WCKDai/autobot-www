@@ -29,6 +29,7 @@
     "projects:browser": "node scripts/projects-browser.mjs",
     "sync:install": "node scripts/sync-install.mjs",
     "og": "node scripts/build-og.mjs",
+    "og:omnie": "node scripts/build-og-omnie.mjs",
     "verify:links": "node scripts/check-links.mjs",
     "prepare": "node scripts/fetch-releases.mjs --soft && node scripts/sync-install.mjs",
     "deploy": "sh scripts/deploy.sh",
