@@ -1,11 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
+const exists = path => access(new URL(path, root)).then(() => true, () => false);
+// Every built HTML page under a dist directory, as paths relative to the repository.
+const pages = async dir => (await Promise.all((await readdir(new URL(dir, root), { withFileTypes: true })).map(entry =>
+  entry.isDirectory() ? pages(`${dir}${entry.name}/`) : entry.name.endsWith('.html') ? [`${dir}${entry.name}`] : []))).flat();
+// The only hosts an Omnie page may point to.
+const OMNIE_HOSTS = new Set(['omnie.dk', 'omnie.sh', 'e-conomic.omnie.dk']);
 
 for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk', 'omnie.dk', 'da']]) {
   test(`${domain}: localized, honest e-conomic reporting homepage`, async () => {
@@ -69,7 +75,8 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
     const manifest = JSON.parse(await read(`dist/${key}/site.webmanifest`));
     assert.equal(manifest.short_name, 'Omnie');
     assert.match(await read(`dist/${key}/robots.txt`), new RegExp(`https://${domain}/sitemap.xml`));
-    assert.match(await read(`dist/${key}/sitemap.xml`), new RegExp(`<loc>https://${domain}/</loc>`));
+    // The sitemap lists the homepage alone: the family pages aren't published here.
+    assert.deepEqual([...(await read(`dist/${key}/sitemap.xml`)).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [`https://${domain}/`]);
     const config = await read(`deploy/${key}.wrangler.jsonc`);
     assert.match(config, new RegExp(`"directory": "../dist/${key}"`));
     assert.match(config, new RegExp(`"pattern": "${domain}"`));
@@ -158,3 +165,84 @@ test('the directory does not advertise an unpublished connector as the earlier I
   assert(card?.includes('e-conomic') && card.includes('Omnie Connect'));
   assert.doesNotMatch(card, /github\.com|>Source<|IDE/);
 });
+
+for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk', 'omnie.dk', 'da']]) {
+  test(`${domain}: no page links outside omnie.dk, omnie.sh and e-conomic.omnie.dk`, async () => {
+    const files = await pages(`dist/${key}/`);
+    assert(files.length >= 2, `${files.length} pages`);
+    for (const file of files) {
+      // SVG namespaces are not links; every other absolute or protocol-relative URL in the page is checked.
+      const html = (await read(file)).replace(/\sxmlns(?::\w+)?="http:\/\/www\.w3\.org\/[^"]*"/g, '');
+      const urls = [...html.matchAll(/(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})(?=[\/"'\s?#:)<]|$)/gi)].map(m => m[0]);
+      for (const url of urls) {
+        const host = url.replace(/^(?:https?:)?\/\//i, '').toLowerCase();
+        assert(OMNIE_HOSTS.has(host), `${file} points to ${url}`);
+      }
+    }
+  });
+
+  test(`${domain}: publishes no family pages or files, and nothing but its own pages`, async () => {
+    assert.deepEqual((await pages(`dist/${key}/`)).map(file => file.slice(`dist/${key}/`.length)).sort(), ['404.html', 'index.html']);
+    for (const path of ['install.sh', 'brand', 'guides', 'install', 'privacy', 'releases', 'verify', 'og', 'projects', 'tinyrex', 'lab.css']) {
+      assert.equal(await exists(`dist/${key}/${path}`), false, `dist/${key}/${path} is published`);
+    }
+  });
+
+  test(`${domain}: its 404 is Omnie's, in ${language === 'da' ? 'Danish' : 'English'}, with a link home`, async () => {
+    const html = await read(`dist/${key}/404.html`);
+    assert.match(html, new RegExp(`<html lang="${language}"`));
+    assert.match(html, /<meta name="robots" content="noindex">/);
+    assert.doesNotMatch(html, /rel="canonical"/);
+    assert.match(html, /data-omnie-404/);
+    assert.match(html, language === 'da' ? /<title>Siden findes ikke · Omnie<\/title>/ : /<title>Page not found · Omnie<\/title>/);
+    assert.match(html, language === 'da' ? />Siden findes ikke\.<\/h1>/ : />Page not found\.<\/h1>/);
+    assert.match(html, language === 'da' ? /<a href="\/" class="[^"]*">Til forsiden<\/a>/ : /<a href="\/" class="[^"]*">Back to the home page<\/a>/);
+    // The Omnie layout, not the family's: its header and footer, no family stylesheet or footer.
+    assert.match(html, /Omnie Project &amp; Omnie Connect/);
+    assert.doesNotMatch(html, /lab\.css|creed\.sh|class="family/);
+  });
+
+  test(`${domain}: its social card is its own`, async () => {
+    const own = await readFile(new URL(`src/assets/omnie/og/${domain}.png`, root));
+    const other = await readFile(new URL(`src/assets/omnie/og/${domain === 'omnie.dk' ? 'omnie.sh' : 'omnie.dk'}.png`, root));
+    const published = await readFile(new URL(`dist/${key}/og.png`, root));
+    assert(published.equals(own), `dist/${key}/og.png is not src/assets/omnie/og/${domain}.png`);
+    assert(!own.equals(other), 'the two sites share one card');
+    assert.equal(published.readUInt32BE(16), 1200);
+    assert.equal(published.readUInt32BE(20), 630);
+    assert.match(await read(`dist/${key}/index.html`), new RegExp(`<meta property="og:image" content="https://${domain}/og.png">`));
+    // The card's template draws this site's domain (scripts/omnie-browser.mjs renders it and compares).
+    assert.match(await read('scripts/og-omnie.html'), new RegExp(`'${key}': \\{ domain: '${domain}'|${key}: \\{ domain: '${domain}'`));
+  });
+
+  test(`${domain}: every showcase view is in the page, and reachable without JavaScript`, async () => {
+    const html = await read(`dist/${key}/index.html`);
+    assert.equal([...html.matchAll(/role="tabpanel"/g)].length >= 5, true);
+    const showcase = html.split('data-app-showcase')[1].split('</astro-island>')[0];
+    assert.equal([...showcase.matchAll(/role="tabpanel"/g)].length, 5, 'all five views are rendered');
+    // Without JavaScript the layout's <noscript> stylesheet shows the inactive views and hides the tabs.
+    const href = html.match(/<noscript><link rel="stylesheet" href="(\/_astro\/omnie-noscript\.[\w-]+\.css)"><\/noscript>/)?.[1];
+    assert(href, 'the layout links a <noscript> stylesheet');
+    const css = await read(`dist/${key}${href}`);
+    assert.match(css, /\[data-app-showcase\] \[role=tablist\]\{display:none\}/);
+    assert.match(css, /\[data-app-showcase\] \[role=tabpanel\]\[data-state=inactive\]\{[^}]*display:block/);
+    // No inline style was added for it: the only one is Astro's own for its islands.
+    assert.deepEqual([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]), ['astro-island,astro-slot,astro-static-slot{display:contents}']);
+  });
+
+  test(`${domain}: every mockup has a responsive srcset and sizes, and the hero opens at full size`, async () => {
+    const html = await read(`dist/${key}/index.html`);
+    const images = [...html.matchAll(/<img\b[^>]*src="\/_astro\/[^"]+\.webp"[^>]*>/g)].map(m => m[0]);
+    assert(images.length >= 11, `${images.length} mockup images`);
+    for (const img of images) {
+      const srcset = img.match(/srcSet="([^"]+)"/i)?.[1];
+      assert(srcset, `no srcset: ${img.slice(0, 80)}`);
+      assert.deepEqual(srcset.split(', ').map(item => item.split(' ')[1]), ['480w', '800w', '1200w', '1600w', '1920w']);
+      assert.match(img, /sizes="[^"]*calc\(100vw - 2rem\)"/);
+    }
+    const showcase = html.split('data-app-showcase')[1].split('</astro-island>')[0];
+    const links = [...showcase.matchAll(/<a href="(\/_astro\/[^"]+\.webp)"[^>]*><img\b[^>]*src="([^"]+)"/g)];
+    assert.equal(links.length, 5, 'each hero view opens at full size');
+    for (const [, href, src] of links) assert.equal(href, src);
+  });
+}
