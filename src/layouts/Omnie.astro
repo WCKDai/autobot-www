@@ -1,6 +1,7 @@
 ---
 // The Omnie homepage layout (omnie.dk and omnie.sh): standalone product site on shadcn/ui and Tailwind CSS,
-// dark in every browser, on the octopus's own graphite ground. No cross-links to other sites.
+// dark in every browser, on the octopus's own graphite ground. No cross-links to other sites. Also the Omnie 404
+// (views/OmnieNotFound.astro): its own title, not indexed, no canonical.
 import '../styles/omnie.css';
 import { meta } from '../data/site';
 import { NAV } from '../data/nav';
@@ -12,9 +13,11 @@ interface Props {
   skipLabel: string;
   navLabel: string;
   alternates: { lang: string; href: string }[];
+  title?: string;
+  noindex?: boolean;
 }
 
-const { lang, skipLabel, navLabel, alternates } = Astro.props;
+const { lang, skipLabel, navLabel, alternates, title = meta.title, noindex = false } = Astro.props;
 const da = meta.key === 'omnie-dk';
 const { nav, footer } = (NAV as Record<string, { nav: readonly { label: string; href: string }[]; footer: string }>)[meta.key];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -33,9 +36,9 @@ const external = (href: string) => (href.startsWith('http') ? 'noopener' : undef
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{meta.title}</title>
+    <title>{title}</title>
     <meta name="description" content={meta.description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     {alternates.map(item => <link rel="alternate" hreflang={item.lang} href={item.href} />)}
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={ground} />

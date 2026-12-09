@@ -101,22 +101,30 @@ try {
               { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
               { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
             ]);
-            await page.goto(`http://127.0.0.1:${server.address().port}/brand/`, { waitUntil: 'networkidle' });
-            const own = kit.brands[site.brandKey];
-            assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on paper' }).locator('code').textContent(), own.onPaper);
-            assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on ink' }).locator('code').textContent(), own.onInk);
-            const family = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Brand', exact: true }) });
-            for (const brand of Object.values(kit.brands)) {
-              const row = family.getByRole('row').filter({ has: page.getByText(brand.name, { exact: true }) });
-              assert.deepEqual(await row.locator('code').allTextContents(), [brand.onPaper, brand.onInk]);
+            if (site.brandKey === 'omnie') {
+              // omnie.dk and omnie.sh are standalone: no family brand page (scripts/postbuild.mjs leaves it out).
+              const brand = await page.request.get(`http://127.0.0.1:${server.address().port}/brand/`);
+              assert.equal(brand.status(), 404, `${site.name}: serves the family brand page`);
+              missing.delete('/brand/');
+              console.log(`PASS ${site.name}/brand/${name}: no family brand page`);
+            } else {
+              await page.goto(`http://127.0.0.1:${server.address().port}/brand/`, { waitUntil: 'networkidle' });
+              const own = kit.brands[site.brandKey];
+              assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on paper' }).locator('code').textContent(), own.onPaper);
+              assert.equal(await page.getByRole('row').filter({ hasText: 'Signal on ink' }).locator('code').textContent(), own.onInk);
+              const family = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Brand', exact: true }) });
+              for (const brand of Object.values(kit.brands)) {
+                const row = family.getByRole('row').filter({ has: page.getByText(brand.name, { exact: true }) });
+                assert.deepEqual(await row.locator('code').allTextContents(), [brand.onPaper, brand.onInk]);
+              }
+              const expected = colorScheme === 'dark' ? kit.brands.wckd.onInk : kit.brands.wckd.onPaper;
+              const actual = await page.locator('.kit-inline').first().evaluate(el => getComputedStyle(el).color);
+              const rgb = expected.slice(1).match(/../g).map(v => parseInt(v, 16));
+              assert.equal(actual, `rgb(${rgb.join(', ')})`, `${site.name}/${name}: surface-specific family symbol`);
+              assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${site.name}/${name}: brand overflow`);
+              if (shots) await page.screenshot({ path: resolve(shots, `${site.name}-brand-${name}.png`) });
+              console.log(`PASS ${site.name}/brand/${name}: both canonical shades and dark-surface symbol`);
             }
-            const expected = colorScheme === 'dark' ? kit.brands.wckd.onInk : kit.brands.wckd.onPaper;
-            const actual = await page.locator('.kit-inline').first().evaluate(el => getComputedStyle(el).color);
-            const rgb = expected.slice(1).match(/../g).map(v => parseInt(v, 16));
-            assert.equal(actual, `rgb(${rgb.join(', ')})`, `${site.name}/${name}: surface-specific family symbol`);
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `${site.name}/${name}: brand overflow`);
-            if (shots) await page.screenshot({ path: resolve(shots, `${site.name}-brand-${name}.png`) });
-            console.log(`PASS ${site.name}/brand/${name}: both canonical shades and dark-surface symbol`);
           }
           assert.deepEqual(errors, [], `${site.name}/${name}: page, module or resource errors`);
         } finally { await context.close(); }

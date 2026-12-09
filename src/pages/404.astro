@@ -1,8 +1,13 @@
 ---
 import Lab from '../layouts/Lab.astro';
+import OmnieNotFound from '../views/OmnieNotFound.astro';
+
+const key = process.env.SITE_KEY || 'autobot';
 ---
+{key === 'omnie' || key === 'omnie-dk' ? <OmnieNotFound /> : (
 <Lab path="/404" title="Not found" noindex description="Page not found.">
   <p class="label">Error 404</p>
   <h1>Not found</h1>
   <p class="lede">There is nothing at this address. <a href="/">Back to the start</a>.</p>
 </Lab>
+)}

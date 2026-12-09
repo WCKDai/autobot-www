@@ -3,6 +3,7 @@
 @import "tailwindcss" source(none);
 @source "../layouts/Omnie.astro";
 @source "../views/OmnieLab.astro";
+@source "../views/OmnieNotFound.astro";
 @source "../components/ui";
 @source "../components/omnie";
 

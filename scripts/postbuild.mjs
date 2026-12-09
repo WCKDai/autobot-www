@@ -49,6 +49,16 @@ console.log('→ apple-touch-icon.png (180×180)');
 await rm(resolve(DIST, 'rex'), { recursive: true, force: true });
 if (KEY === 'tinyrex') await rm(resolve(DIST, 'tinyrex'), { recursive: true, force: true });
 
+// omnie.dk and omnie.sh are standalone product sites: their homepage, their 404 and their own files, nothing of the
+// family. Astro builds every page in src/pages for every site, so the family's pages (they carry the family footer,
+// with links to the other sites) and files (the Autobot/Invincible installer, other sites' cards and kits) go here,
+// before anything is published.
+const OMNIE_LEAVES_OUT = ['brand', 'guides', 'install', 'privacy', 'releases', 'verify', 'install.sh', 'og', 'projects', 'tinyrex', 'lab.css'];
+if (KEY === 'omnie' || KEY === 'omnie-dk') {
+  for (const path of OMNIE_LEAVES_OUT) await rm(resolve(DIST, path), { recursive: true, force: true });
+  console.log(`→ left the family pages and files out of the Omnie build: ${OMNIE_LEAVES_OUT.join(', ')}`);
+}
+
 // A tiny 32px PNG for clients that dislike SVG favicons.
 await sharp(Buffer.from(iconSvg)).resize(32, 32).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'favicon-32.png'));
 await sharp(ogSvg).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'og.png'));

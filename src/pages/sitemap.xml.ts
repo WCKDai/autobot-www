@@ -5,6 +5,8 @@ export const GET = () => {
   const origin = meta.origin;
   const paths = key === 'autobot' ? ['/', '/releases/', '/install/', '/privacy/', '/verify/', '/brand/']
     : key === 'invincible' ? ['/', '/releases/', '/install/', '/guides/', '/verify/', '/brand/']
+    // The Omnie sites publish their homepage alone (scripts/postbuild.mjs leaves out the family pages).
+    : key === 'omnie' || key === 'omnie-dk' ? ['/']
     : ['/', '/brand/'];
   const today = new Date().toISOString().slice(0, 10);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

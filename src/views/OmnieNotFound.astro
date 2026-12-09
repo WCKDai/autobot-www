@@ -1,0 +1,43 @@
+---
+// The 404 of omnie.dk (Danish) and omnie.sh (English), in the Omnie layout: no family footer and no links to other
+// sites. Only the Omnie builds use it; every other build swaps it for OmnieOff.astro (astro.config.mjs).
+import Omnie from '../layouts/Omnie.astro';
+import { meta } from '../data/site';
+import { buttonVariants } from '../components/ui/button';
+import { Curl, Octopus } from '../components/omnie/Mark';
+
+const da = meta.key === 'omnie-dk';
+const t = da
+  ? {
+      title: 'Siden findes ikke · Omnie',
+      label: 'Fejl 404',
+      heading: 'Siden findes ikke.',
+      text: 'Der er intet på denne adresse. Forsiden har hele overblikket over Omnie Project og Omnie Connect.',
+      home: 'Til forsiden',
+      skip: 'Spring til indhold',
+      navigation: 'Hovednavigation',
+    }
+  : {
+      title: 'Page not found · Omnie',
+      label: 'Error 404',
+      heading: 'Page not found.',
+      text: 'There is nothing at this address. The home page has the whole overview of Omnie Project and Omnie Connect.',
+      home: 'Back to the home page',
+      skip: 'Skip to content',
+      navigation: 'Primary',
+    };
+---
+<Omnie lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={[]} title={t.title} noindex>
+  <section class="relative overflow-hidden" data-omnie-404>
+    <div class="omnie-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-[34rem]" aria-hidden="true"></div>
+    <div class="relative mx-auto flex min-h-[60dvh] w-full max-w-6xl flex-col items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
+      <Octopus className="size-12" />
+      <p class="text-muted-foreground mt-8 inline-flex items-center gap-2 font-mono text-xs">
+        <Curl className="h-2 w-auto opacity-80" />{t.label}
+      </p>
+      <h1 class="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">{t.heading}</h1>
+      <p class="text-muted-foreground mt-5 max-w-md text-base leading-relaxed sm:text-lg">{t.text}</p>
+      <a href="/" class={buttonVariants({ size: 'lg', className: 'mt-8' })}>{t.home}</a>
+    </div>
+  </section>
+</Omnie>
