@@ -24,7 +24,7 @@ try {
         let path = resolve(root, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
         assert(path === root || path.startsWith(root + sep));
         if ((await stat(path)).isDirectory()) path = resolve(path, 'index.html');
-        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
         response.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Content-Security-Policy': csp });
         response.end(await readFile(path));
       } catch { response.writeHead(404); response.end('Not found'); }
@@ -55,7 +55,7 @@ try {
           assert.equal(await page.locator('script[src]').count(), 0, 'No script loads from a URL; islands load first-party modules from /_astro/');
           // An island is ready when React has attached its handlers to the control (Astro drops `ssr` when it starts).
           const hydrate = async (island, control) => {
-            await page.locator(island).scrollIntoViewIfNeeded();
+            await page.locator(`${island} ${control}`).first().scrollIntoViewIfNeeded();
             await page.waitForFunction(s => { const element = document.querySelector(s); return element && Object.keys(element).some(k => k.startsWith('__reactProps')); }, `${island} ${control}`);
           };
           const ringed = locator => locator.evaluate(element => { const style = getComputedStyle(element); return style.boxShadow !== 'none' || style.outlineStyle !== 'none'; });
@@ -65,6 +65,22 @@ try {
           assert((await page.locator('a[href="#main"]').boundingBox()).width > 40, 'The skip link shows when focused');
           await page.getByRole('link', { name: lang === 'da' ? 'Se Omnie Project' : 'See Omnie Project', exact: true }).click();
           assert(page.url().endsWith('#project'));
+          // The hero desktop app showcase: keyboard arrow keys switch between all five views and images load cleanly.
+          await hydrate('#app-preview astro-island', '[role="tab"]');
+          const showcaseTabs = page.locator('[data-app-showcase] [role="tab"]');
+          assert.equal(await showcaseTabs.count(), 5, 'Five desktop app views in the hero showcase');
+          const firstImg = page.locator('[data-app-showcase] img').first();
+          assert(await firstImg.evaluate(img => img.complete && img.naturalWidth > 0), 'First desktop mockup image loads');
+          const visibleImgs = await page.locator('main img:visible').evaluateAll(imgs => imgs.map(img => ({ src: img.getAttribute('src'), ok: img.complete && img.naturalWidth > 0 })));
+          assert(visibleImgs.length >= 6 && visibleImgs.every(item => item.ok), `Visible mockup images failed to load: ${JSON.stringify(visibleImgs.filter(i => !i.ok))}`);
+          await showcaseTabs.first().focus();
+          for (const index of [1, 2, 3, 4]) {
+            await page.keyboard.press('ArrowRight');
+            await page.waitForFunction(i => document.querySelectorAll('[data-app-showcase] [role="tab"]')[i]?.getAttribute('aria-selected') === 'true', index, { timeout: 2000 })
+              .catch(() => assert.fail(`Showcase ArrowRight does not reach tab ${index + 1}`));
+          }
+          assert.equal(await page.locator('[data-app-showcase] [role="tabpanel"]:visible').count(), 1, 'One showcase view at a time');
+          await showcaseTabs.first().click();
           // The example's tabs, by keyboard: arrow keys move between views, and the months table stays scrollable.
           await hydrate('[data-report-example] astro-island', '[role="tab"]');
           const tabs = page.locator('[data-report-example] [role="tab"]');

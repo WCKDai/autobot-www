@@ -35,7 +35,7 @@ try {
         let file = resolve(root, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
         assert(file === root || file.startsWith(root + sep));
         if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
-        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+        const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
         response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
         response.end(await readFile(file));
       } catch { missing.add(request.url); response.writeHead(404); response.end('Not found'); }

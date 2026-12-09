@@ -25,6 +25,7 @@ if (!ORIGIN[KEY]) {
 // one, so neither Tailwind's preflight nor React nor the view's styles reach its pages.
 const OMNIE = KEY === 'omnie' || KEY === 'omnie-dk';
 const omnieOff = fileURLToPath(new URL('./src/views/OmnieOff.astro', import.meta.url));
+const omnieShots = fileURLToPath(new URL(KEY === 'omnie-dk' ? './src/data/omnie-shots-da.ts' : './src/data/omnie-shots-en.ts', import.meta.url));
 
 export default defineConfig({
   site: ORIGIN[KEY],
@@ -38,7 +39,11 @@ export default defineConfig({
   integrations: OMNIE ? [react()] : [],
   vite: {
     plugins: OMNIE ? [tailwindcss()] : [],
-    resolve: { alias: OMNIE ? [] : [{ find: /^.*\/views\/OmnieLab\.astro$/, replacement: omnieOff }] },
+    resolve: {
+      alias: OMNIE
+        ? [{ find: /^.*\/data\/omnie-shots$/, replacement: omnieShots }]
+        : [{ find: /^.*\/views\/OmnieLab\.astro$/, replacement: omnieOff }],
+    },
     build: {
       assetsInlineLimit: 2048,
     },

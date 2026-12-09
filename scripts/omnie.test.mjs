@@ -43,7 +43,12 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
       assert.doesNotMatch(body, /fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/);
     }
     const islands = [...html.matchAll(/<astro-island\b[^>]*component-url="([^"]+)"[^>]*>/g)].map(match => match[0]);
-    assert.deepEqual(islands.map(island => island.match(/component-url="\/_astro\/(\w+)\./)?.[1]), ['ProjectExample', 'Faq']);
+    assert.deepEqual(islands.map(island => island.match(/component-url="\/_astro\/(\w+)\./)?.[1]), ['AppShowcase', 'ProjectExample', 'Faq']);
+    // Desktop app mockups: all six first-party WebP captures ship under /_astro/ in the site's language.
+    assert.match(html, /data-app-showcase/);
+    const mockups = new Set([...html.matchAll(/src="(\/_astro\/[^"]+\.webp)"/g)].map(match => match[1]));
+    assert.equal(mockups.size, 6, `expected 6 localized desktop mockup images, got ${mockups.size}`);
+    for (const url of mockups) assert(url.includes(`/${language}-`), `${domain} mockup ${url} should match language ${language}`);
     for (const island of islands) {
       assert.match(island, /client="visible"/);
       for (const [, url] of island.matchAll(/(?:component|renderer|before-hydration)-url="([^"]*)"/g)) assert(url === '' || url.startsWith('/_astro/'), url);
@@ -99,6 +104,7 @@ test('shadcn/ui, React and Tailwind stay on the Omnie sites', async () => {
     const css = (await readdir(new URL(`dist/${key}/_astro/`, root)).catch(() => [])).filter(file => file.endsWith('.css'));
     for (const file of css) assert.doesNotMatch(await read(`dist/${key}/_astro/${file}`), /tailwindcss|--color-background|data-slot/, `${key} ${file}`);
     assert.equal((await readdir(new URL(`dist/${key}/_astro/`, root)).catch(() => [])).filter(file => file.endsWith('.js')).length, 0, `${key} ships no island JavaScript`);
+    assert.equal((await readdir(new URL(`dist/${key}/_astro/`, root)).catch(() => [])).filter(file => file.endsWith('.webp')).length, 0, `${key} ships no Omnie mockups`);
   }
 });
 

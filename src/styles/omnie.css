@@ -37,14 +37,14 @@
   --popover-foreground: #f4f4f5;
   --primary: #f4f4f5;
   --primary-foreground: #18181b;
-  --secondary: #27272a;
+  --secondary: #222226;
   --secondary-foreground: #f4f4f5;
-  --muted: #1d1d20;
+  --muted: #1a1a1e;
   --muted-foreground: #a1a1aa;
-  --accent: #232326;
+  --accent: #232327;
   --accent-foreground: #f4f4f5;
   --destructive: #ff6a47;
-  --border: #27272a;
+  --border: #26262a;
   --input: #303036;
   --ring: #d4d4d8;
   --signal: #2fb98a;
@@ -120,6 +120,17 @@
     background: var(--foreground);
     color: var(--background);
   }
+}
+
+/* The desktop app's quiet top-edge hairline sheen, for window frames and panels. */
+.omnie-window {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px -24px rgba(0, 0, 0, 0.72);
+}
+
+.omnie-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {
