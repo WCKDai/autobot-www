@@ -12,10 +12,10 @@ function a11y(label?: string) {
   return label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
 }
 
-/** The octopus, in currentColor. */
+/** The octopus, pure crisp vector in currentColor with no background. */
 export function Octopus({ label, className, ...props }: MarkProps) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.viewBox} fill="currentColor" focusable="false" className={cn('shrink-0', className)} {...a11y(label)} {...props}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.viewBox} fill="currentColor" shapeRendering="geometricPrecision" focusable="false" className={cn('shrink-0 text-white', className)} {...a11y(label)} {...props}>
       <path d={symbol.d} />
     </svg>
   );
@@ -24,7 +24,7 @@ export function Octopus({ label, className, ...props }: MarkProps) {
 /** The curl: one arm's tightening tip, the motif that runs through the page. Decorative, in currentColor. */
 export function Curl({ className, ...props }: React.ComponentProps<'svg'>) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.curl.viewBox} fill="currentColor" focusable="false" aria-hidden="true" data-curl="" className={cn('shrink-0', className)} {...props}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.curl.viewBox} fill="currentColor" shapeRendering="geometricPrecision" focusable="false" aria-hidden="true" data-curl="" className={cn('shrink-0', className)} {...props}>
       <path d={symbol.curl.d} />
     </svg>
   );

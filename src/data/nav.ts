@@ -57,8 +57,8 @@ export const NAV = {
       { label: 'Questions', href: '/#questions' },
       { label: 'Dansk ↗', href: 'https://omnie.dk' },
     ],
-    footer: 'Omnie / budgets and e-conomic in one overview, for contractors. In pilot and in development. Made by WCKD.',
-    repo: 'https://wckd.ai',
+    footer: 'Budgets and e-conomic in one overview, for contractors. In pilot and in development.',
+    repo: 'https://omnie.sh',
   },
   'omnie-dk': {
     nav: [
@@ -68,8 +68,8 @@ export const NAV = {
       { label: 'Spørgsmål', href: '/#questions' },
       { label: 'English ↗', href: 'https://omnie.sh' },
     ],
-    footer: 'Omnie / budgetter og e-conomic i ét overblik, for entreprenører. I pilot og under udvikling. Skabt af WCKD.',
-    repo: 'https://wckd.ai',
+    footer: 'Budgetter og e-conomic i ét overblik, for entreprenører. I pilot og under udvikling.',
+    repo: 'https://omnie.dk',
   },
   nightfall: {
     nav: [

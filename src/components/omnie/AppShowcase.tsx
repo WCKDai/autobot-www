@@ -60,7 +60,7 @@ export default function AppShowcase({
             </TabsTrigger>
           ))}
         </TabsList>
-        <p className="text-muted-foreground shrink-0 font-mono text-xs whitespace-nowrap">{exampleBadge}</p>
+        <p className="text-muted-foreground shrink-0 font-mono text-xs sm:whitespace-nowrap">{exampleBadge}</p>
       </div>
 
       {views.map((view, index) => (

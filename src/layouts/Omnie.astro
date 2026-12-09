@@ -1,7 +1,6 @@
 ---
-// The Omnie homepage's layout (omnie.dk and omnie.sh): shadcn/ui on Tailwind CSS, dark in every browser, on the
-// octopus's own ground. It keeps Lab.astro's head (canonical, hreflang, Open Graph, icons) and does not load the
-// family stylesheets; Lab.astro and every other site are untouched.
+// The Omnie homepage layout (omnie.dk and omnie.sh): standalone product site on shadcn/ui and Tailwind CSS,
+// dark in every browser, on the octopus's own graphite ground. No cross-links to other sites.
 import '../styles/omnie.css';
 import { meta } from '../data/site';
 import { NAV } from '../data/nav';
@@ -16,17 +15,16 @@ interface Props {
 }
 
 const { lang, skipLabel, navLabel, alternates } = Astro.props;
+const da = meta.key === 'omnie-dk';
 const { nav, footer } = (NAV as Record<string, { nav: readonly { label: string; href: string }[]; footer: string }>)[meta.key];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 const ground = '#0E0E10';
-const links = [
-  { label: 'Brand', href: '/brand/' },
-  { label: 'Creed / engineering', href: 'https://creed.sh' },
-  { label: 'PolyCore / 3D kernel', href: 'https://polycore.dev' },
-  { label: 'Autobot', href: 'https://autobot.sh' },
-  { label: 'Invincible', href: 'https://invincible.sh' },
-  { label: 'WCKD', href: 'https://wckd.ai' },
+const primaryNav = nav.filter(item => !item.href.startsWith('http'));
+const langSwitch = nav.find(item => item.href.startsWith('http'));
+const footerLinks = [
+  ...primaryNav,
+  ...(langSwitch ? [langSwitch] : []),
 ];
 const external = (href: string) => (href.startsWith('http') ? 'noopener' : undefined);
 ---
@@ -54,23 +52,32 @@ const external = (href: string) => (href.startsWith('http') ? 'noopener' : undef
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="bg-primary text-primary-foreground sr-only z-50 rounded-md px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{skipLabel}</a>
-    <header class="bg-background/85 sticky top-0 z-40 border-b backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 md:h-14 md:flex-nowrap md:py-0 lg:px-8">
-        <a href="/" class="flex items-center gap-2 text-sm font-semibold tracking-tight">
+    <header class="bg-background/85 sticky top-0 z-40 border-b border-border/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 md:h-15 md:flex-nowrap md:py-0 lg:px-8">
+        <a href="/" class="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
           <Octopus className="size-5" />
-          omnie <span class="text-muted-foreground font-normal">/ {meta.domain}</span>
+          <span>omnie</span>
+          <span class="text-muted-foreground font-mono text-xs font-normal">/ {meta.domain}</span>
         </a>
         <nav aria-label={navLabel} class="w-full md:ml-auto md:w-auto">
           <ul class="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
-            {nav.map(item => (
+            {primaryNav.map(item => (
               <li>
                 <a
                   href={item.href}
-                  rel={external(item.href)}
-                  class="text-muted-foreground hover:text-foreground hover:bg-accent inline-flex min-h-9 items-center rounded-md px-2 transition-colors"
+                  class="text-muted-foreground hover:text-foreground hover:bg-accent inline-flex min-h-9 items-center rounded-md px-2.5 transition-colors"
                 >{item.label}</a>
               </li>
             ))}
+            {langSwitch && (
+              <li class="md:ml-2 md:border-l md:border-border/80 md:pl-3">
+                <a
+                  href={langSwitch.href}
+                  rel={external(langSwitch.href)}
+                  class="text-muted-foreground hover:text-foreground hover:bg-accent inline-flex min-h-9 items-center rounded-md border border-border/80 bg-card px-2.5 font-mono text-xs transition-colors"
+                >{langSwitch.label}</a>
+              </li>
+            )}
           </ul>
         </nav>
       </div>
@@ -80,19 +87,33 @@ const external = (href: string) => (href.startsWith('http') ? 'noopener' : undef
       <slot />
     </main>
 
-    <footer class="border-t">
-      <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div class="flex max-w-md gap-3">
-            <Octopus className="text-muted-foreground mt-0.5 size-5" />
-            <p class="text-muted-foreground text-sm leading-relaxed">{footer}</p>
+    <footer class="border-t border-border/80 bg-background">
+      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+          <div class="flex max-w-md gap-3.5">
+            <Octopus className="text-foreground mt-0.5 size-5" />
+            <div>
+              <p class="text-foreground text-sm font-semibold tracking-tight">Omnie Project &amp; Omnie Connect</p>
+              <p class="text-muted-foreground mt-1.5 text-sm leading-relaxed">{footer}</p>
+            </div>
           </div>
           <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm md:justify-end">
-            {links.map(link => <li><a href={link.href} rel={external(link.href)} class="text-muted-foreground hover:text-foreground transition-colors">{link.label}</a></li>)}
+            {footerLinks.map(link => (
+              <li>
+                <a
+                  href={link.href}
+                  rel={external(link.href)}
+                  class="text-muted-foreground hover:text-foreground transition-colors"
+                >{link.label}</a>
+              </li>
+            ))}
           </ul>
         </div>
-        <Separator className="my-6" />
-        <p class="text-muted-foreground font-mono text-xs">{meta.domain}</p>
+        <Separator className="my-7" />
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
+          <p>{meta.domain}</p>
+          <p>{da ? 'Omnie · i pilot · uden login' : 'Omnie · in pilot · no login'}</p>
+        </div>
       </div>
     </footer>
   </body>

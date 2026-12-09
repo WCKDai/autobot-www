@@ -57,7 +57,7 @@ try {
           assert(response.ok(), `${site.name}/${name}: failed homepage`);
           await page.evaluate(() => document.fonts.ready);
           assert.equal(await page.locator('h1').count(), 1, `${site.name}: one main heading`);
-          if (site.brandKey !== 'tinyrex') assert(await page.locator('a[href="https://creed.sh"],a[href="./creed.md"]').count(), `${site.name}: missing Creed`);
+          if (site.brandKey !== 'tinyrex' && site.brandKey !== 'omnie') assert(await page.locator('a[href="https://creed.sh"],a[href="./creed.md"]').count(), `${site.name}: missing Creed`);
           const metrics = await page.evaluate(() => ({
             width: innerWidth, scroll: document.documentElement.scrollWidth,
             background: getComputedStyle(document.body).backgroundColor,

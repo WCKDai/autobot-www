@@ -33,6 +33,8 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
       assert.match(html, new RegExp(`hreflang="${lang}" href="https://${host}/"`));
     }
     assert.doesNotMatch(html, /omnie-dev|github\.com\/wckdboy\/omnieconnect|App Store|<form/);
+    // Standalone product page: no links to unrelated sites or family directory.
+    assert.doesNotMatch(html, /href="(?:\/brand\/|https:\/\/(?:creed\.sh|polycore\.dev|autobot\.sh|invincible\.sh|wckd\.ai|sovware\.io|nightfall\.sh|tinyrex\.sh|trigon\.sh))/);
     // JavaScript only where the page needs it: the example's tabs and the FAQ, as first-party islands. The only
     // script tags are Astro's two inline island bootstraps (allowed by the CSP's script-src), none with a source,
     // and none of it reaches the network.
