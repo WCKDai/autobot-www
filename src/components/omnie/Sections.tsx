@@ -120,7 +120,7 @@ export type ChapterItem = {
   description: string;
   points: { label: string; detail: string }[];
   windowTitle: string;
-  image: { src: string; width: number; height: number; alt: string };
+  image: { src: string; srcset: string; sizes: string; width: number; height: number; alt: string };
   reverse?: boolean;
 };
 
@@ -190,9 +190,12 @@ export function Chapters({ items }: { items: ChapterItem[] }) {
                 <div className="bg-[#0c0c0e] aspect-[1920/1270] w-full overflow-hidden">
                   <img
                     src={item.image.src}
+                    srcSet={item.image.srcset}
+                    sizes={item.image.sizes}
                     width={item.image.width}
                     height={item.image.height}
                     alt={item.image.alt}
+                    loading="lazy"
                     decoding="async"
                     className="block h-full w-full object-cover object-top"
                   />
@@ -214,8 +217,8 @@ export type ThemeSplitProps = {
   darkLabel: string;
   lightLabel: string;
   caption: string;
-  darkImage: { src: string; width: number; height: number; alt: string };
-  lightImage: { src: string; width: number; height: number };
+  darkImage: { src: string; srcset: string; sizes: string; width: number; height: number; alt: string };
+  lightImage: { src: string; srcset: string; sizes: string; width: number; height: number };
 };
 
 /** Full-width 50/50 pixel-aligned Dark / Light split-screen showcase of Omnie Project v0.12. */
@@ -268,18 +271,24 @@ export function ThemeSplit({
           {/* Single combined accessible description on the dark layer; light layer is decorative visual counterpart */}
           <img
             src={lightImage.src}
+            srcSet={lightImage.srcset}
+            sizes={lightImage.sizes}
             width={lightImage.width}
             height={lightImage.height}
             alt=""
             aria-hidden="true"
+            loading="lazy"
             decoding="async"
             className="block h-full w-full object-cover object-left-top"
           />
           <img
             src={darkImage.src}
+            srcSet={darkImage.srcset}
+            sizes={darkImage.sizes}
             width={darkImage.width}
             height={darkImage.height}
             alt={darkImage.alt}
+            loading="lazy"
             decoding="async"
             className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-left-top [clip-path:inset(0_50%_0_0)]"
           />

@@ -1,11 +1,14 @@
 import * as React from 'react';
+import { Maximize2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { Keep } from './Keep';
 
 // Interactive desktop app showcase: switches between real high-DPI captures of Omnie Project v0.12
 // framed inside a macOS window bezel. Hydrated (client:visible) for the tabs alone; every panel
-// is rendered in the HTML (forceMount) so the page reads cleanly without JavaScript.
+// is rendered in the HTML (forceMount). Without JavaScript the tabs can't switch, so the layout's
+// <noscript> stylesheet (styles/omnie-noscript.css) shows every view and hides the tabs.
+// Each capture opens at full size on a tap, so the hero is readable on a phone.
 // Must not import Mark.tsx (so brand/kit.json never ships to the browser).
 
 export type ShowcaseView = {
@@ -16,6 +19,8 @@ export type ShowcaseView = {
   summary: string;
   highlights: string[];
   src: string;
+  srcset: string;
+  sizes: string;
   width: number;
   height: number;
   alt: string;
@@ -26,6 +31,7 @@ export type AppShowcaseProps = {
   appName: string;
   exampleBadge: string;
   fictionalNote: string;
+  enlargeLabel: string;
   views: ShowcaseView[];
 };
 
@@ -34,6 +40,7 @@ export default function AppShowcase({
   appName,
   exampleBadge,
   fictionalNote,
+  enlargeLabel,
   views,
 }: AppShowcaseProps) {
   const first = views[0]?.id ?? 'projects';
@@ -88,10 +95,15 @@ export default function AppShowcase({
               </span>
             </div>
 
-            {/* Razor-sharp high-DPI capture of Omnie Project */}
-            <div className="bg-[#0c0c0e] relative aspect-[1920/1270] w-full overflow-hidden">
+            {/* High-DPI capture of Omnie Project, sized to the screen; a tap opens it at full size */}
+            <a
+              href={view.src}
+              className="group bg-[#0c0c0e] relative block aspect-[1920/1270] w-full overflow-hidden focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none"
+            >
               <img
                 src={view.src}
+                srcSet={view.srcset}
+                sizes={view.sizes}
                 width={view.width}
                 height={view.height}
                 alt={view.alt}
@@ -99,7 +111,11 @@ export default function AppShowcase({
                 decoding={index === 0 ? 'sync' : 'async'}
                 className="block h-full w-full object-cover object-top"
               />
-            </div>
+              <span className="bg-background/90 text-foreground border-border/80 absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium shadow-lg shadow-black/40 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+                <Maximize2 className="size-3.5" aria-hidden="true" />
+                {enlargeLabel}
+              </span>
+            </a>
 
             {/* Concise caption bar under the window */}
             <figcaption className="bg-background/70 flex flex-col gap-3 border-t border-border/80 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
