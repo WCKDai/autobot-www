@@ -104,12 +104,12 @@ const configs: Record<SiteKey, SiteMeta> = {
   },
   omnie: {
     key: 'omnie', name: 'Omnie', wordmark: 'omnie', domain: 'omnie.sh', origin: 'https://omnie.sh',
-    title: 'Omnie — every project in one overview, for Danish contractors', description: 'Omnie brings a contractor’s budget sheets and e-conomic figures into one overview of every project. Omnie Project is the desktop app for Mac and Windows, in pilot and in development. Omnie Connect reads from e-conomic and never writes to the books.',
+    title: 'Omnie — every project in one overview, for Danish contractors', description: 'Omnie brings a contractor’s budget sheets and e-conomic figures into one overview of every project. Omnie Project is the desktop app for Mac, with Windows in testing, in pilot and in development. Omnie Connect reads from e-conomic and never writes to the books.',
     theme: 'ink', nav: [], other: 'wckd', repo: 'https://wckd.ai', license: 'Not published', tagline: 'Every project. One overview.', og: '/og.png',
   },
   'omnie-dk': {
     key: 'omnie-dk', name: 'Omnie', wordmark: 'omnie', domain: 'omnie.dk', origin: 'https://omnie.dk',
-    title: 'Omnie — hvert projekt i ét overblik, for danske entreprenører', description: 'Omnie samler entreprenørens budgetark og tallene fra e-conomic i ét overblik over hvert projekt. Omnie Project er desktop-appen til Mac og Windows, i pilot og under udvikling. Omnie Connect læser fra e-conomic og skriver aldrig i regnskabet.',
+    title: 'Omnie — hvert projekt i ét overblik, for danske entreprenører', description: 'Omnie samler entreprenørens budgetark og tallene fra e-conomic i ét overblik over hvert projekt. Omnie Project er desktop-appen til Mac, med Windows i test, i pilot og under udvikling. Omnie Connect læser fra e-conomic og skriver aldrig i regnskabet.',
     theme: 'ink', nav: [], other: 'wckd', repo: 'https://wckd.ai', license: 'Ikke udgivet', tagline: 'Hvert projekt. Ét overblik.', og: '/og.png',
   },
   nightfall: {
