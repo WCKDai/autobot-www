@@ -12,7 +12,6 @@ import {
   Monitor,
   ShieldCheck,
   Sparkles,
-  SunMoon,
   TrendingDown,
   Users,
   X,
@@ -119,9 +118,6 @@ export type ChapterItem = {
   title: string;
   description: string;
   points: { label: string; detail: string }[];
-  windowTitle: string;
-  image: { src: string; srcset: string; sizes: string; width: number; height: number; alt: string };
-  reverse?: boolean;
 };
 
 const CHAPTER_ICON = {
@@ -131,177 +127,46 @@ const CHAPTER_ICON = {
   ask: Sparkles,
 } as const;
 
-/** Full-scale alternating editorial chapters: large readable macOS windows paired with concrete facts. */
+/** The app's four chapters as text: what each part does, in concrete facts. */
 export function Chapters({ items }: { items: ChapterItem[] }) {
   return (
-    <div className="mt-14 space-y-20 md:space-y-28">
+    <div className="mt-14 grid gap-x-12 gap-y-14 md:grid-cols-2 md:gap-y-20">
       {items.map(item => {
         const Icon = CHAPTER_ICON[item.id];
         return (
-          <article
-            key={item.id}
-            className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
-          >
-            <div className={item.reverse ? 'min-w-0 lg:order-2 lg:col-span-5' : 'min-w-0 lg:col-span-5'}>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <p className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
-                  <Icon className="size-3.5" aria-hidden="true" />
-                  <span>{item.eyebrow}</span>
-                </p>
-                <span className="bg-muted text-muted-foreground rounded-md border px-2 py-0.5 font-mono text-[11px]">
-                  {item.badge}
+          <article key={item.id} className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
+              <Icon className="size-3.5" aria-hidden="true" />
+              <span>{item.eyebrow}</span>
+            </p>
+            <span className="bg-muted text-muted-foreground rounded-md border px-2 py-0.5 font-mono text-[11px]">
+              {item.badge}
+            </span>
+          </div>
+          <h3 className="text-foreground mt-4 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+            <Keep text={item.title} />
+          </h3>
+          <p className="text-muted-foreground mt-4 text-base leading-relaxed">
+            <Keep text={item.description} />
+          </p>
+          <dl className="mt-6 space-y-3 border-t pt-6">
+            {item.points.map(point => (
+              <div key={point.label} className="flex items-start gap-3">
+                <span className="bg-card text-foreground mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border" aria-hidden="true">
+                  <Check className="size-3" />
                 </span>
+                <div className="text-sm leading-relaxed">
+                  <dt className="text-foreground inline font-medium"><Keep text={point.label} /></dt>
+                  <span className="text-muted-foreground" aria-hidden="true"> — </span>
+                  <dd className="text-muted-foreground inline"><Keep text={point.detail} /></dd>
+                </div>
               </div>
-              <h3 className="text-foreground mt-4 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                <Keep text={item.title} />
-              </h3>
-              <p className="text-muted-foreground mt-4 text-base leading-relaxed">
-                <Keep text={item.description} />
-              </p>
-              <dl className="mt-6 space-y-3 border-t pt-6">
-                {item.points.map(point => (
-                  <div key={point.label} className="flex items-start gap-3">
-                    <span className="bg-card text-foreground mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border" aria-hidden="true">
-                      <Check className="size-3" />
-                    </span>
-                    <div className="text-sm leading-relaxed">
-                      <dt className="text-foreground inline font-medium"><Keep text={point.label} /></dt>
-                      <span className="text-muted-foreground" aria-hidden="true"> — </span>
-                      <dd className="text-muted-foreground inline"><Keep text={point.detail} /></dd>
-                    </div>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            <div className={item.reverse ? 'min-w-0 lg:order-1 lg:col-span-7' : 'min-w-0 lg:col-span-7'}>
-              <figure className="omnie-window overflow-hidden rounded-2xl border border-border/90 bg-card">
-                <div className="bg-background/90 flex items-center gap-3 border-b border-border/80 px-4 py-2.5">
-                  <span className="flex items-center gap-1.5" aria-hidden="true">
-                    <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-                    <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-                    <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-                  </span>
-                  <span className="text-muted-foreground mx-auto truncate font-mono text-xs">
-                    {item.windowTitle}
-                  </span>
-                  <span className="hidden w-10 sm:inline-block" aria-hidden="true" />
-                </div>
-                <div className="bg-[#0c0c0e] aspect-[1920/1270] w-full overflow-hidden">
-                  <img
-                    src={item.image.src}
-                    srcSet={item.image.srcset}
-                    sizes={item.image.sizes}
-                    width={item.image.width}
-                    height={item.image.height}
-                    alt={item.image.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-full w-full object-cover object-top"
-                  />
-                </div>
-              </figure>
-            </div>
+            ))}
+          </dl>
           </article>
         );
       })}
-    </div>
-  );
-}
-
-export type ThemeSplitProps = {
-  eyebrow: string;
-  badge: string;
-  title: string;
-  description: string;
-  darkLabel: string;
-  lightLabel: string;
-  caption: string;
-  darkImage: { src: string; srcset: string; sizes: string; width: number; height: number; alt: string };
-  lightImage: { src: string; srcset: string; sizes: string; width: number; height: number };
-};
-
-/** Full-width 50/50 pixel-aligned Dark / Light split-screen showcase of Omnie Project v0.12. */
-export function ThemeSplit({
-  eyebrow,
-  badge,
-  title,
-  description,
-  darkLabel,
-  lightLabel,
-  caption,
-  darkImage,
-  lightImage,
-}: ThemeSplitProps) {
-  return (
-    <div className="mt-20 border-t pt-16 md:mt-28 md:pt-20">
-      <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
-              <SunMoon className="size-3.5" aria-hidden="true" />
-              <span>{eyebrow}</span>
-            </p>
-            <span className="bg-muted text-muted-foreground rounded-md border px-2 py-0.5 font-mono text-[11px]">
-              {badge}
-            </span>
-          </div>
-          <h3 className="text-foreground mt-4 text-2xl font-semibold tracking-tight text-balance sm:text-4xl">
-            <Keep text={title} />
-          </h3>
-        </div>
-        <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
-          <Keep text={description} />
-        </p>
-      </div>
-
-      <figure className="omnie-window mt-8 overflow-hidden rounded-2xl border border-border/90 bg-card">
-        <div className="bg-background/90 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 px-4 py-2.5 font-mono text-xs text-muted-foreground">
-          <span className="flex items-center gap-2.5">
-            <span className="flex items-center gap-1.5" aria-hidden="true">
-              <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-              <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-              <i className="size-2.5 rounded-full bg-[#3a3a40]" />
-            </span>
-            <span className="text-foreground">{darkLabel}</span>
-          </span>
-          <span className="text-foreground">{lightLabel}</span>
-        </div>
-        <div className="relative aspect-[1920/1270] w-full overflow-hidden bg-[#0c0c0e]">
-          {/* Single combined accessible description on the dark layer; light layer is decorative visual counterpart */}
-          <img
-            src={lightImage.src}
-            srcSet={lightImage.srcset}
-            sizes={lightImage.sizes}
-            width={lightImage.width}
-            height={lightImage.height}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            className="block h-full w-full object-cover object-left-top"
-          />
-          <img
-            src={darkImage.src}
-            srcSet={darkImage.srcset}
-            sizes={darkImage.sizes}
-            width={darkImage.width}
-            height={darkImage.height}
-            alt={darkImage.alt}
-            loading="lazy"
-            decoding="async"
-            className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-left-top [clip-path:inset(0_50%_0_0)]"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-px bg-zinc-400/80"
-          />
-        </div>
-        <figcaption className="bg-background/80 text-muted-foreground flex items-center gap-2 border-t px-4 py-3 text-xs">
-          <Curl className="h-2 w-auto" />
-          <span>{caption}</span>
-        </figcaption>
-      </figure>
     </div>
   );
 }
