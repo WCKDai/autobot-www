@@ -11,103 +11,24 @@ import {
   Features,
   Flow,
   Questions,
-  ThemeSplit,
   type ChapterItem,
   type FlowStep,
   type QuestionItem,
 } from '../components/omnie/Sections';
-import AppShowcase, { type ShowcaseView } from '../components/omnie/AppShowcase';
 import ProjectExample, { type ExampleView } from '../components/omnie/ProjectExample';
 import Faq from '../components/omnie/Faq';
 import { Keep } from '../components/omnie/Keep';
 import { cn } from '../lib/utils';
 
-// Real high-DPI captures of Omnie Project v0.12 against 100% invented contractor data.
-// Resolved per SITE_KEY in astro.config.mjs so each site ships only its own language's captures.
-import { shots } from '../data/omnie-shots';
-import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-
 const da = meta.key === 'omnie-dk';
 const locale = da ? 'da-DK' : 'en-GB';
-
-// Each 1920 px capture also in smaller widths, so a phone gets a light file and a 2x screen a sharp one at the size the
-// image is shown. `sizes` follows the layout: the hero and the theme split span the container (max-w-6xl, less its
-// padding); a chapter's window is 7 of 12 columns from lg up, and the container's width below it.
-const WIDTHS = [480, 800, 1200, 1600];
-const SIZES = {
-  wide: '(min-width: 1152px) 1088px, (min-width: 1024px) calc(100vw - 4rem), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)',
-  chapter: '(min-width: 1152px) 615px, (min-width: 1024px) calc((100vw - 4rem) * 0.584 - 20px), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)',
-};
-type Shot = keyof typeof shots;
-type Responsive = { src: string; srcset: string; sizes: string; width: number; height: number };
-async function responsive(image: ImageMetadata, sizes: string): Promise<Responsive> {
-  const smaller = await Promise.all(WIDTHS.filter(width => width < image.width).map(async width =>
-    `${(await getImage({ src: image, width, format: 'webp', quality: 85 })).src} ${width}w`));
-  return { src: image.src, srcset: [...smaller, `${image.src} ${image.width}w`].join(', '), sizes, width: image.width, height: image.height };
-}
-const sized = async (sizes: string) => Object.fromEntries(await Promise.all((Object.keys(shots) as Shot[])
-  .map(async key => [key, await responsive(shots[key], sizes)]))) as Record<Shot, Responsive>;
-const wide = await sized(SIZES.wide);
-const chapter = await sized(SIZES.chapter);
 
 const t = da ? {
   status: 'i pilot · under udvikling · Mac · Windows i test',
   headline: ['hvert projekt.', 'ét overblik.'],
-  intro: 'Omnie er desktop-appen til danske entreprenører: altan-, facade-, elevator- og installationsfirmaer. Den samler jeres lokale Budgetark og tallene fra e-conomic i ét roligt overblik, så ejeren, bogholderen og projektlederne ser, hvor hvert projekt står — og hvor det ender.',
+  intro: 'Omnie er desktop-appen til danske entreprenører: facade-, elevator- og installationsfirmaer m.fl. Den samler jeres lokale Budgetark og tallene fra e-conomic i ét roligt overblik, så ejeren, bogholderen og projektlederne ser, hvor hvert projekt står — og hvor det ender.',
   primary: 'Se Omnie Project', secondary: 'Om Omnie Connect',
   specStrip: ['macOS (Apple Silicon & Intel) · Windows i test', 'Dansk og engelsk', 'Mørkt og lyst tema', 'Nøjagtig øre-regning'],
-  showcaseTabsLabel: 'Visninger i Omnie Project',
-  showcaseBadge: 'Omnie Project v0.12 · fiktive data',
-  showcaseFictional: 'Skærmbilleder af Omnie Project v0.12 med fiktive data (Eksempel Altaner). Ikke en rigtig kunde og ikke en live forbindelse.',
-  showcaseEnlarge: 'Åbn i fuld størrelse',
-  showcaseViews: [
-    {
-      id: 'projects',
-      tab: 'Projekter',
-      shortcut: '⌘1',
-      windowTitle: 'Projekter · Eksempel Altaner',
-      summary: 'Alle projekter i porteføljen på én liste med nøgletal, budgetforbrug, fakturering og status — med kilden vist på hvert tal.',
-      highlights: ['Solgt, budget, bogført og faktureret', 'Filtre for over budget og handling', 'Eksport til Excel og CSV'],
-      alt: 'Skærmbillede af Projekter i Omnie Project i mørkt tema med fire nøgletalskort og syv fiktive entreprenørprojekter.',
-    },
-    {
-      id: 'project',
-      tab: 'Projekt & prognose',
-      shortcut: '↵',
-      windowTitle: '036 Strandvejen 12 · Hvor ender vi?',
-      summary: 'Hvor ender vi? regner forventet omkostning og dækningsbidrag efter én gennemsigtig regel — og peger direkte på de poster, der trækker ned.',
-      highlights: ['Forventet DB mod oprindeligt budget', 'Fakturering mod et skøn over udført arbejde', 'Top-linjer over budget under Hvorfor'],
-      alt: 'Skærmbillede af projektets side for 036 Strandvejen 12 med prognosen Hvor ender vi?, forventet dækningsbidrag og Hvorfor-linjer.',
-    },
-    {
-      id: 'timeline',
-      tab: 'Tidslinje',
-      shortcut: '⌘2',
-      windowTitle: 'Tidslinje · Alle projekter',
-      summary: 'Alle projekters månedsforløb fra Budgetarkene, stillet kolonne for kolonne direkte over porteføljens samlede omkostninger og fakturering.',
-      highlights: ['Måneder med tal vs. planlagte måneder', 'Samlet månedlig pengestrøm under bjælkerne', 'Skift direkte til tabel eller eksport'],
-      alt: 'Skærmbillede af Tidslinje i Omnie Project med projektbjælker over et søjlediagram for månedlige omkostninger og fakturering.',
-    },
-    {
-      id: 'crew',
-      tab: 'Bemanding',
-      shortcut: '⌘4',
-      windowTitle: 'Bemanding · 12 uger',
-      summary: 'Holdet fordelt på projekter uge for uge, med tydelig advarsel ved dobbeltbooking, ledige pr. uge og forventede ind- og udbetalinger.',
-      highlights: ['Gemmes kun på denne computer', 'Advarer ved to projekter samme uge', 'Ledige og Ind/Ud (t kr.) pr. uge'],
-      alt: 'Skærmbillede af Bemanding i Omnie Project med seks medarbejdere, projektbjælker, dobbeltbooking-advarsel, Ledige og Ind/Ud pr. uge.',
-    },
-    {
-      id: 'ask',
-      tab: 'Spørg AI',
-      shortcut: 'AI',
-      windowTitle: '036 Strandvejen 12 · Spørg AI',
-      summary: 'Valgfrie AI-spørgsmål i en skuffe uden at skubbe tallene på siden. Du ser destinationen og præcis de tal, der sendes, før noget forlader maskinen.',
-      highlights: ['Lokal model eller valgt udbyder', 'Forhåndsvisning før hver afsendelse', 'Intet fra e-conomic, før e-conomic godkender det'],
-      alt: 'Skærmbillede af Spørg AI-skuffen over projektet Strandvejen 12, der viser lokal model, destination og præcis de tal, der sendes: Budgetarkets tal, intet fra e-conomic.',
-    },
-  ],
   questionsLabel: 'Fem spørgsmål, ét sted at se svaret',
   questions: [
     { question: 'Hvad solgte vi det til?', answerSource: 'Budgetark' },
@@ -130,11 +51,6 @@ const t = da ? {
         { label: 'Fakturering mod udført arbejde', detail: 'Et skøn over, hvor meget udført arbejde der endnu ikke er faktureret: fremdriften er omkostningen til dato som andel af den forventede omkostning.' },
         { label: 'Hvorfor', detail: 'Lister automatisk de dyreste overskridelser først, med beløb og procent af budget.' },
       ],
-      windowTitle: 'Omnie Project · 036 Strandvejen 12',
-      image: {
-        ...chapter.project,
-        alt: 'Projektets side for 036 Strandvejen 12 med fire nøgletal, prognosen Hvor ender vi? og de største budgetoverskridelser under Hvorfor.',
-      },
     },
     {
       id: 'timeline',
@@ -147,12 +63,6 @@ const t = da ? {
         { label: 'Samlet måned for måned', detail: 'Omkostninger og fakturering for alle igangværende projekter summeret under samme månedsakse.' },
         { label: 'Tabel og eksport', detail: 'Skift direkte til tabelvisning eller eksportér hele overblikket til Excel eller CSV.' },
       ],
-      windowTitle: 'Omnie Project · Tidslinje',
-      image: {
-        ...chapter.timeline,
-        alt: 'Tidslinje med seks projekters månedsbjælker direkte over porteføljens månedlige omkostninger og fakturering.',
-      },
-      reverse: true,
     },
     {
       id: 'crew',
@@ -165,11 +75,6 @@ const t = da ? {
         { label: 'Ledige & Ind/Ud (t kr.)', detail: 'Se hvor mange der er ledige hver uge, og hvad de planlagte projekter ventes at trække ind og ud.' },
         { label: 'Gemmes kun lokalt', detail: 'Bemandingsplanen bliver i sin egen fil på denne computer og sendes aldrig videre.' },
       ],
-      windowTitle: 'Omnie Project · Bemanding',
-      image: {
-        ...chapter.crew,
-        alt: 'Bemandingsplan for seks medarbejdere over tolv uger med dobbeltbooking-advarsel, Ledige-række og ugentlige Ind/Ud-tal.',
-      },
     },
     {
       id: 'ask',
@@ -182,29 +87,13 @@ const t = da ? {
         { label: 'Ét projekt eller hele listen', detail: 'Spørger du fra et projekts side, sendes kun det projekts tal fra Budgetarket; spørger du fra projektlisten, sendes alle projekters. Altid først, når du har set dem.' },
         { label: 'Klare grænser', detail: 'Intet læst fra e-conomic sendes til nogen AI-model, heller ikke en på computeren, før e-conomic har godkendt den brug. Bemandingsplanen sendes aldrig til nogen AI.' },
       ],
-      windowTitle: 'Omnie Project · Spørg AI',
-      image: {
-        ...chapter.ask,
-        alt: 'Spørg AI-skuffen over Strandvejen 12 med forhåndsvisning af lokal destination og præcis de tal, der sendes: Budgetarkets tal, intet fra e-conomic.',
-      },
-      reverse: true,
     },
   ] as ChapterItem[],
-  themeSplit: {
-    eyebrow: 'Mørkt & lyst tema',
-    badge: 'DA / EN · 2 temaer',
-    title: 'Mørkt på kontoret. Lyst på byggepladsen.',
-    description: 'Mørk grafit som standard på skrivebordet og et lyst højkontrast-tema ét klik væk, når computeren står i skarpt dagslys på pladsen. Sprog (dansk og engelsk) og tema skiftes direkte i sidepanelet.',
-    darkLabel: 'Mørkt tema · standard',
-    lightLabel: 'Lyst tema · dagslys på pladsen',
-    caption: 'Samme portefølje i mørkt og lyst tema (Eksempel Altaner, fiktive data).',
-    alt: 'Side-om-side sammenligning af Omnie Project i mørkt tema til venstre og lyst tema til højre.',
-  },
   calcEyebrow: 'Regnestykket i praksis',
   calcTitle: 'Tjek hvordan Omnie Project stiller et projekt op.',
   calcIntro: 'Alle tal i eksemplet er fiktive og regnet sammen i samme format som appen. Brug fanerne til at se overblik, bogføring fra e-conomic og forløbet måned for måned.',
   example: 'Eksempel', projects: 'Projekter', vsBudget: 'mod budget', projectWord: 'Projekt',
-  trades: { balcony: 'Altaner', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
+  trades: { roofing: 'Tag', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
   asOf: 'Status', sold: 'Solgt for', budget: 'Budget', booked: 'Bogført til dato', invoiced: 'Faktureret',
   ending: 'Hvor ender vi?', expected: 'Forventet resultat', ofRevenue: 'af omsætningen',
   verdict: (amount: string, budgeted: string) => `${amount} kr. under det oprindelige budget på ${budgeted} kr.`,
@@ -262,69 +151,18 @@ const t = da ? {
     ['Hvor ligger vores budgetter og bemanding?', 'Budgetarkene og bemandingsplanen bliver på jeres egen computer. Spørg AI sender kun noget, når I stiller et spørgsmål og har set præcis, hvad der sendes: appens faste instruks til modellen, spørgsmålet og Budgetarkets tal (nummer, navn, status og beløb) for det ene projekt, når I spørger fra projektets side, eller for alle projekter, når I spørger fra projektlisten. En AI-udbyder på internettet får dem kun med organisationens samtykke. Intet læst fra e-conomic sendes til nogen AI-model, heller ikke en på computeren, før e-conomic har godkendt den brug. Bemandingsplanen sendes aldrig.'],
     ['Hvilke computere kører Omnie Project på?', 'Omnie Project er til Mac (Apple Silicon og Intel). En Windows-udgave (x64) er i test: den er endnu ikke signeret og ikke afprøvet på en rigtig Windows-pc. Appen har både dansk og engelsk brugerflade samt mørkt og lyst tema.'],
     ['Kan vi hente Omnie Project?', 'Ikke endnu. Omnie Project er i pilot hos en første kunde og under udvikling. Der er endnu ingen offentlig adgang eller installationspakke på denne side.'],
-    ['Hvad er tallene og skærmbillederne på denne side?', 'Et eksempel med fiktive data (Eksempel Altaner). De viser den faktiske brugerflade i Omnie Project, ikke en rigtig kundes økonomi.'],
+    ['Hvad er tallene på denne side?', 'Et eksempel med fiktive data, regnet sammen på samme måde som i Omnie Project. Det er ikke en rigtig kundes økonomi.'],
     ['Hvad med de tidligere Omnie-apps?', 'De tidligere udvikler- og redigeringsværktøjer udvikles ikke videre som Omnie og siger intet om, hvad Omnie Project og Omnie Connect kan.'],
   ],
   closingLabel: 'omnie / budget og regnskab', closing: ['budgettet og regnskabet.', 'ét sted.'],
   closingText: 'Omnie Project er i pilot hos en første kunde og under udvikling — til Mac, med Windows i test. Der er endnu ingen offentlig adgang.',
-  back: 'Til toppen af appen', skip: 'Spring til indhold', navigation: 'Hovednavigation',
+  back: 'Til toppen', skip: 'Spring til indhold', navigation: 'Hovednavigation',
 } : {
   status: 'in pilot · in development · Mac · Windows in testing',
   headline: ['every project.', 'one overview.'],
-  intro: 'Omnie is the desktop app for Danish contractors: balcony, facade, elevator and installation firms. It brings your local Budgetark spreadsheets and your e-conomic figures into one calm overview, so the owner, the bookkeeper and the project managers see where every project stands — and where it will end up.',
+  intro: 'Omnie is the desktop app for Danish contractors: facade, elevator and installation firms, among others. It brings your local Budgetark spreadsheets and your e-conomic figures into one calm overview, so the owner, the bookkeeper and the project managers see where every project stands — and where it will end up.',
   primary: 'See Omnie Project', secondary: 'About Omnie Connect',
   specStrip: ['macOS (Apple Silicon & Intel) · Windows in testing', 'Danish and English', 'Dark and light themes', 'Exact øre arithmetic'],
-  showcaseTabsLabel: 'Views in Omnie Project',
-  showcaseBadge: 'Omnie Project v0.12 · fictional data',
-  showcaseFictional: 'Screenshots of Omnie Project v0.12 using fictional data (Example Balconies). Not a real customer and not a live connection.',
-  showcaseEnlarge: 'Open full size',
-  showcaseViews: [
-    {
-      id: 'projects',
-      tab: 'Projects',
-      shortcut: '⌘1',
-      windowTitle: 'Projects · Example Balconies',
-      summary: 'Every project in the portfolio on one list with key figures, budget progress, invoicing and status — with the source labelled on every number.',
-      highlights: ['Sold, budget, cost to date and invoiced', 'Filters for over budget and attention', 'Export to Excel and CSV'],
-      alt: 'Screenshot of Projects in Omnie Project dark theme showing four KPI cards and seven fictional contractor projects.',
-    },
-    {
-      id: 'project',
-      tab: 'Project & forecast',
-      shortcut: '↵',
-      windowTitle: '036 Strandvejen 12 · Where will we end up?',
-      summary: 'Where will we end up? calculates expected cost and contribution margin by one plain rule — and names the exact lines pushing costs over.',
-      highlights: ['Expected margin vs original budget', 'Invoicing against an estimate of work done', 'Top over-budget lines under Why'],
-      alt: 'Screenshot of the project page for 036 Strandvejen 12 showing the Where will we end up? forecast, expected margin and Why breakdown.',
-    },
-    {
-      id: 'timeline',
-      tab: 'Timeline',
-      shortcut: '⌘2',
-      windowTitle: 'Timeline · All projects',
-      summary: 'Each project’s monthly schedule from its Budgetark, aligned column for column directly above the portfolio’s summed monthly cost and invoicing.',
-      highlights: ['Recorded vs planned months', 'Combined monthly cashflow beneath the bars', 'Switch to table view or export'],
-      alt: 'Screenshot of Timeline in Omnie Project with project bars aligned over a monthly cost and invoicing chart.',
-    },
-    {
-      id: 'crew',
-      tab: 'Crew',
-      shortcut: '⌘4',
-      windowTitle: 'Crew · 12 weeks',
-      summary: 'Assign people to projects week by week, with automatic double-booking warnings, weekly free headcount and planned cash in and out.',
-      highlights: ['Kept on this computer only', 'Flags anyone on two projects at once', 'Free count and In/Out (DKK k) per week'],
-      alt: 'Screenshot of Crew in Omnie Project showing six people, project bars, double-booking warning, Free count and weekly cashflow.',
-    },
-    {
-      id: 'ask',
-      tab: 'Ask AI',
-      shortcut: 'AI',
-      windowTitle: '036 Strandvejen 12 · Ask AI',
-      summary: 'Optional AI questions in a right-edge drawer that never shifts the figures on the page. Inspect the exact destination and JSON payload before anything leaves.',
-      highlights: ['Local model or chosen provider', 'Full preview before every send', 'Nothing from e-conomic until e-conomic approves it'],
-      alt: 'Screenshot of the Ask AI drawer over Strandvejen 12 showing local model, destination URL and exactly the figures sent: the Budgetark’s figures, nothing from e-conomic.',
-    },
-  ],
   questionsLabel: 'Five questions, one place to see the answer',
   questions: [
     { question: 'What did we sell it for?', answerSource: 'Budgetark' },
@@ -347,11 +185,6 @@ const t = da ? {
         { label: 'Invoicing against work done', detail: 'An estimate of how much work done is not invoiced yet: progress is the cost to date as a share of the expected cost.' },
         { label: 'Why', detail: 'Lists the largest cost overruns first, with exact DKK amounts and budget percentages.' },
       ],
-      windowTitle: 'Omnie Project · 036 Strandvejen 12',
-      image: {
-        ...chapter.project,
-        alt: 'Project page for 036 Strandvejen 12 showing four KPIs, the Where will we end up? forecast and top over-budget lines under Why.',
-      },
     },
     {
       id: 'timeline',
@@ -364,12 +197,6 @@ const t = da ? {
         { label: 'Combined month by month', detail: 'Costs and invoicing across active projects summed directly beneath the same month columns.' },
         { label: 'Table and export', detail: 'Toggle to a structured table or export the full schedule to Excel or CSV.' },
       ],
-      windowTitle: 'Omnie Project · Timeline',
-      image: {
-        ...chapter.timeline,
-        alt: 'Timeline showing six projects aligned over a monthly cost and invoicing bar chart.',
-      },
-      reverse: true,
     },
     {
       id: 'crew',
@@ -382,11 +209,6 @@ const t = da ? {
         { label: 'Free & In/Out (DKK k)', detail: 'See who is free each week alongside expected weekly cash in and out from scheduled projects.' },
         { label: 'Kept locally', detail: 'The crew plan stays in its own file on this computer and is never transmitted.' },
       ],
-      windowTitle: 'Omnie Project · Crew',
-      image: {
-        ...chapter.crew,
-        alt: 'Crew schedule for six people over twelve weeks showing a double-booking warning, Free row and weekly In/Out cashflow.',
-      },
     },
     {
       id: 'ask',
@@ -399,29 +221,13 @@ const t = da ? {
         { label: 'One project or the whole list', detail: 'Ask from a project’s page and only that project’s Budgetark figures are sent; ask from the project list and every project’s are. Always only once you have seen them.' },
         { label: 'Clear boundaries', detail: 'Nothing read from e-conomic goes to any AI model, not even one on your computer, until e-conomic has approved that use. The crew plan is never sent to any AI.' },
       ],
-      windowTitle: 'Omnie Project · Ask AI',
-      image: {
-        ...chapter.ask,
-        alt: 'Ask AI drawer over Strandvejen 12 previewing the local destination URL and exactly the figures sent: the Budgetark’s figures, nothing from e-conomic.',
-      },
-      reverse: true,
     },
   ] as ChapterItem[],
-  themeSplit: {
-    eyebrow: 'Dark & light themes',
-    badge: 'DA / EN · 2 themes',
-    title: 'Calm at the desk. Crisp in daylight on site.',
-    description: 'Dark graphite by default in the office and a high-contrast light theme one click away for a laptop in bright daylight on site. Switch language (Danish or English) and theme directly in the sidebar.',
-    darkLabel: 'Dark theme · default',
-    lightLabel: 'Light theme · daylight on site',
-    caption: 'The same portfolio in dark and light themes (Example Balconies, fictional data).',
-    alt: 'Side-by-side comparison of Omnie Project in dark theme on the left and light theme on the right.',
-  },
   calcEyebrow: 'The arithmetic in practice',
   calcTitle: 'Check how Omnie Project lays out a project.',
   calcIntro: 'Every figure below is fictional and calculated in the same layout as the app. Use the tabs to inspect the overview, e-conomic cost types and month-by-month figures.',
   example: 'Example', projects: 'Projects', vsBudget: 'vs budget', projectWord: 'Project',
-  trades: { balcony: 'Balconies', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
+  trades: { roofing: 'Roofing', facade: 'Facade', elevator: 'Elevator', installation: 'Installation' } as Record<string, string>,
   asOf: 'As of', sold: 'Sold for', budget: 'Budget', booked: 'Booked to date', invoiced: 'Invoiced',
   ending: 'Where will we end up?', expected: 'Expected result', ofRevenue: 'of revenue',
   verdict: (amount: string, budgeted: string) => `DKK ${amount} below the original budget of DKK ${budgeted}.`,
@@ -479,12 +285,12 @@ const t = da ? {
     ['Where do our budgets and crew plan live?', 'Your budget sheets and crew plan stay on your own computer. Ask AI sends something only when you ask a question and have seen exactly what will be sent: the app’s fixed instructions to the model, the question and the Budgetark’s figures (number, name, status and amounts) for one project when you ask from its page, or for every project when you ask from the project list. A provider on the internet gets them only with the organization’s consent. Nothing read from e-conomic goes to any AI model, not even one on your computer, until e-conomic has approved that use; the crew plan is never sent.'],
     ['Which computers does Omnie Project run on?', 'Omnie Project is for Mac (Apple Silicon and Intel). A Windows version (x64) is in testing: it is not yet signed and not yet tried on a real Windows PC. The interface supports both Danish and English, with dark and light themes.'],
     ['Can we get Omnie Project yet?', 'Not yet. Omnie Project is in pilot with a first customer and in development. There is no public release or public access from this site yet.'],
-    ['What are the figures and screenshots on this page?', 'An example with fictional data (Example Balconies). They show the real Omnie Project interface, not a real customer’s finances.'],
+    ['What are the figures on this page?', 'An example with fictional data, calculated the way Omnie Project does. It is not a real customer’s finances.'],
     ['What about the earlier Omnie apps?', 'The earlier development and editing tools are no longer developed as Omnie, and say nothing about what Omnie Project and Omnie Connect do.'],
   ],
   closingLabel: 'omnie / budgets and books', closing: ['the budget and the books.', 'one place.'],
   closingText: 'Omnie Project is in pilot with a first customer and in development — for Mac, with Windows in testing. There is no public release yet.',
-  back: 'Back to the app preview', skip: 'Skip to content', navigation: 'Primary',
+  back: 'Back to top', skip: 'Skip to content', navigation: 'Primary',
 };
 
 const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
@@ -504,17 +310,6 @@ const invoicedShare = Math.round((p.invoiced / selected.sold) * 100);
 const alternates = [
   { lang: 'da', href: 'https://omnie.dk/' }, { lang: 'en', href: 'https://omnie.sh/' }, { lang: 'x-default', href: 'https://omnie.sh/' },
 ];
-
-const showcaseViews: ShowcaseView[] = t.showcaseViews.map(item => ({
-  id: item.id,
-  tab: item.tab,
-  shortcut: item.shortcut,
-  windowTitle: item.windowTitle,
-  summary: item.summary,
-  highlights: item.highlights,
-  ...wide[item.id as Shot],
-  alt: item.alt,
-}));
 
 // The interactive calculation example, formatted here once so the hydrated tabs match SSR exactly.
 const view: ExampleView = {
@@ -550,7 +345,7 @@ const h2 = 'mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-balance md
 const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm:text-lg';
 ---
 <Omnie lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={alternates}>
-  <!-- Hero Stage with subtle architectural drafting grid + pure white 8-tentacle mark + interactive macOS desktop window -->
+  <!-- Hero: the drafting grid and the white eight-tentacle mark -->
   <section id="app-preview" class="relative overflow-hidden">
     <div class="omnie-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-[34rem]" aria-hidden="true"></div>
     <div class={cn(container, 'relative pt-14 pb-16 md:pt-20 lg:pt-24 lg:pb-24')}>
@@ -584,19 +379,6 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
           ))}
         </ul>
       </div>
-
-      <!-- Full-width interactive desktop app showcase -->
-      <div class="mt-12 md:mt-14">
-        <AppShowcase
-          client:visible
-          tabsLabel={t.showcaseTabsLabel}
-          appName="Omnie Project"
-          exampleBadge={t.showcaseBadge}
-          fictionalNote={t.showcaseFictional}
-          enlargeLabel={t.showcaseEnlarge}
-          views={showcaseViews}
-        />
-      </div>
     </div>
   </section>
 
@@ -605,7 +387,7 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
     <Questions label={t.questionsLabel} questions={t.questions} />
   </div>
 
-  <!-- 01 / Omnie Project: Full-Scale Editorial Chapters + Full-Width Dark/Light Split + Interactive Arithmetic Proof -->
+  <!-- 01 / Omnie Project: the chapters and the worked example -->
   <section id="project" aria-labelledby="project-title" class={section}>
     <div class={container}>
       <Eyebrow>{t.projectLabel}</Eyebrow>
@@ -613,18 +395,6 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
       <p class={intro}><Keep text={t.projectIntro} /></p>
 
       <Chapters items={t.chapters} />
-
-      <ThemeSplit
-        eyebrow={t.themeSplit.eyebrow}
-        badge={t.themeSplit.badge}
-        title={t.themeSplit.title}
-        description={t.themeSplit.description}
-        darkLabel={t.themeSplit.darkLabel}
-        lightLabel={t.themeSplit.lightLabel}
-        caption={t.themeSplit.caption}
-        darkImage={{ ...wide.projects, alt: t.themeSplit.alt }}
-        lightImage={wide.light}
-      />
 
       <div class="mt-20 border-t pt-16 md:mt-24 md:pt-20">
         <Eyebrow>{t.calcEyebrow}</Eyebrow>

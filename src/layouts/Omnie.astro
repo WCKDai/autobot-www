@@ -3,7 +3,6 @@
 // dark in every browser, on the octopus's own graphite ground. No cross-links to other sites. Also the Omnie 404
 // (views/OmnieNotFound.astro): its own title, not indexed, no canonical.
 import '../styles/omnie.css';
-import noscriptStyles from '../styles/omnie-noscript.css?url';
 import { meta } from '../data/site';
 import { NAV } from '../data/nav';
 import { Octopus } from '../components/omnie/Mark';
@@ -53,7 +52,6 @@ const external = (href: string) => (href.startsWith('http') ? 'noopener' : undef
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/lab/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <noscript><link rel="stylesheet" href={noscriptStyles} /></noscript>
   </head>
   <body class="min-h-dvh">
     <a href="#main" class="bg-primary text-primary-foreground sr-only z-50 rounded-md px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{skipLabel}</a>

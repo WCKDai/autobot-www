@@ -3,7 +3,7 @@
   "currency": "DKK",
   "asOf": "2026-11",
   "projects": [
-    { "id": "01", "trade": "balcony", "sold": 2480000, "budget": 1984000, "forecastCost": 2046000 },
+    { "id": "01", "trade": "roofing", "sold": 2480000, "budget": 1984000, "forecastCost": 2046000 },
     { "id": "02", "trade": "facade", "sold": 1360000, "budget": 1128800, "forecastCost": 1122000 },
     { "id": "03", "trade": "elevator", "sold": 715000, "budget": 586300, "forecastCost": 586300 },
     { "id": "04", "trade": "installation", "sold": 420000, "budget": 344400, "forecastCost": 379000 }

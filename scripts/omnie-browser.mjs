@@ -67,33 +67,6 @@ try {
           assert((await page.locator('a[href="#main"]').boundingBox()).width > 40, 'The skip link shows when focused');
           await page.getByRole('link', { name: lang === 'da' ? 'Se Omnie Project' : 'See Omnie Project', exact: true }).click();
           assert(page.url().endsWith('#project'));
-          // The hero desktop app showcase: keyboard arrow keys switch between all five views and images load cleanly.
-          await hydrate('#app-preview astro-island', '[role="tab"]');
-          const showcaseTabs = page.locator('[data-app-showcase] [role="tab"]');
-          assert.equal(await showcaseTabs.count(), 5, 'Five desktop app views in the hero showcase');
-          const firstImg = page.locator('[data-app-showcase] img').first();
-          assert(await firstImg.evaluate(img => img.complete && img.naturalWidth > 0), 'First desktop mockup image loads');
-          // The mockups below the hero load lazily: bring each into view, then it must load (from its srcset).
-          const visible = page.locator('main img:visible');
-          for (let i = 0; i < await visible.count(); i += 1) {
-            await visible.nth(i).scrollIntoViewIfNeeded();
-            await visible.nth(i).evaluate(img => img.complete || new Promise(done => { img.onload = img.onerror = done; }));
-          }
-          const visibleImgs = await visible.evaluateAll(imgs => imgs.map(img => ({ src: img.currentSrc, ok: img.complete && img.naturalWidth > 0 })));
-          assert(visibleImgs.length >= 6 && visibleImgs.every(item => item.ok), `Visible mockup images failed to load: ${JSON.stringify(visibleImgs.filter(i => !i.ok))}`);
-          // The hero view opens at full size: the link is the 1920 px capture itself, and says so on a phone.
-          const enlarge = page.locator('[data-app-showcase] [role="tabpanel"]:visible a').first();
-          assert.equal(await enlarge.getAttribute('href'), await enlarge.locator('img').getAttribute('src'));
-          if (width < 768) assert(await enlarge.getByText(lang === 'da' ? 'Åbn i fuld størrelse' : 'Open full size').isVisible(), 'the full-size hint shows on a phone');
-          await page.evaluate(() => scrollTo(0, 0));
-          await showcaseTabs.first().focus();
-          for (const index of [1, 2, 3, 4]) {
-            await page.keyboard.press('ArrowRight');
-            await page.waitForFunction(i => document.querySelectorAll('[data-app-showcase] [role="tab"]')[i]?.getAttribute('aria-selected') === 'true', index, { timeout: 2000 })
-              .catch(() => assert.fail(`Showcase ArrowRight does not reach tab ${index + 1}`));
-          }
-          assert.equal(await page.locator('[data-app-showcase] [role="tabpanel"]:visible').count(), 1, 'One showcase view at a time');
-          await showcaseTabs.first().click();
           // The example's tabs, by keyboard: arrow keys move between views, and the months table stays scrollable.
           await hydrate('[data-report-example] astro-island', '[role="tab"]');
           const tabs = page.locator('[data-report-example] [role="tab"]');
@@ -173,24 +146,16 @@ try {
           console.log(`PASS ${domain}: ${width}px/${colorScheme}, locale, keyboard (skip link, tabs, FAQ, focus rings), project example, Connect section, AA contrast (${contrast.count} texts, worst ${contrast.worst.ratio.toFixed(2)}), CSP, first-party assets, no API calls, reduced motion, no overflow`);
         } finally { await context.close(); }
       }
-      // Without JavaScript every showcase view is reachable: all five show, one under the other, and the tabs that
-      // can't switch are hidden. The 404 is Omnie's, in the site's language, with a way home.
+      // Without JavaScript the page still reads: the chapters and the FAQ's questions are there. The 404 is Omnie's,
+      // in the site's language, with a way home.
       const context = await browser.newContext({ viewport: { width: 390, height: 1000 }, javaScriptEnabled: false, reducedMotion: 'reduce' });
       try {
         const page = await context.newPage();
         const failures = [];
         page.on('response', response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
         assert((await page.goto(origin, { waitUntil: 'networkidle' })).ok());
-        const panels = page.locator('[data-app-showcase] [role="tabpanel"]');
-        assert.equal(await panels.count(), 5);
-        assert.equal(await page.locator('[data-app-showcase] [role="tablist"]').isVisible(), false, 'Tabs that need JavaScript are hidden without it');
-        for (let i = 0; i < 5; i += 1) {
-          const img = panels.nth(i).locator('img');
-          assert(await panels.nth(i).isVisible(), `Showcase view ${i + 1} is reachable without JavaScript`);
-          await img.scrollIntoViewIfNeeded();
-          await img.evaluate(element => element.complete || new Promise(done => { element.onload = element.onerror = done; }));
-          assert(await img.evaluate(element => element.complete && element.naturalWidth > 0), `Showcase view ${i + 1} loads without JavaScript`);
-        }
+        assert.equal(await page.locator('#project article h3').count(), 4, 'The four chapters read without JavaScript');
+        assert.equal(await page.locator('main img').count(), 0, 'No screenshots of the app');
         assert((await page.goto(`${origin}/404.html`, { waitUntil: 'networkidle' })).ok());
         assert.equal(await page.locator('html').getAttribute('lang'), lang);
         assert.equal(await page.locator('h1').innerText(), lang === 'da' ? 'Siden findes ikke.' : 'Page not found.');
@@ -198,14 +163,14 @@ try {
         assert((await page.locator('[data-omnie-404] svg').first().boundingBox()).width <= 64, 'The 404 is styled (its mark at size-12)');
         await page.getByRole('link', { name: lang === 'da' ? 'Til forsiden' : 'Back to the home page' }).click();
         await page.waitForURL(`${origin}/`);
-        assert.equal(await page.locator('[data-app-showcase]').count(), 1, 'The 404 leads home');
+        assert.equal(await page.locator('#app-preview').count(), 1, 'The 404 leads home');
         if (shots) {
           await page.goto(`${origin}/404.html`);
           await page.screenshot({ path: resolve(shots, `${key}-404-390.png`) });
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'No horizontal overflow on the 404');
         assert.deepEqual(failures, [], `${key}/no-js`);
-        console.log(`PASS ${domain}: without JavaScript, all five showcase views show and load; the Omnie 404 in ${lang} leads home`);
+        console.log(`PASS ${domain}: without JavaScript, the chapters read and no image loads; the Omnie 404 in ${lang} leads home`);
       } finally { await context.close(); }
     } finally { await new Promise(done => server.close(done)); }
   }

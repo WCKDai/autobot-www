@@ -51,12 +51,12 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
       assert.doesNotMatch(body, /fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/);
     }
     const islands = [...html.matchAll(/<astro-island\b[^>]*component-url="([^"]+)"[^>]*>/g)].map(match => match[0]);
-    assert.deepEqual(islands.map(island => island.match(/component-url="\/_astro\/(\w+)\./)?.[1]), ['AppShowcase', 'ProjectExample', 'Faq']);
-    // Desktop app mockups: all six first-party WebP captures ship under /_astro/ in the site's language.
-    assert.match(html, /data-app-showcase/);
-    const mockups = new Set([...html.matchAll(/src="(\/_astro\/[^"]+\.webp)"/g)].map(match => match[1]));
-    assert.equal(mockups.size, 6, `expected 6 localized desktop mockup images, got ${mockups.size}`);
-    for (const url of mockups) assert(url.includes(`/${language}-`), `${domain} mockup ${url} should match language ${language}`);
+    assert.deepEqual(islands.map(island => island.match(/component-url="\/_astro\/(\w+)\./)?.[1]), ['ProjectExample', 'Faq']);
+    // No screenshots of the app: no mockups, no images at all in the page, and none shipped.
+    assert.doesNotMatch(html, /data-app-showcase|<img\b|\.webp|<noscript>/);
+    assert.equal((await readdir(new URL(`dist/${key}/_astro/`, root))).filter(file => /\.(webp|png|jpe?g|avif)$/.test(file)).length, 0, `${key} ships no images`);
+    // Nothing on the page points at a customer's trade or name: no balconies, in either language.
+    assert.doesNotMatch(html, /altan|balcon/i);
     for (const island of islands) {
       assert.match(island, /client="visible"/);
       for (const [, url] of island.matchAll(/(?:component|renderer|before-hydration)-url="([^"]*)"/g)) assert(url === '' || url.startsWith('/_astro/'), url);
@@ -215,34 +215,8 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
     assert.match(await read('scripts/og-omnie.html'), new RegExp(`'${key}': \\{ domain: '${domain}'|${key}: \\{ domain: '${domain}'`));
   });
 
-  test(`${domain}: every showcase view is in the page, and reachable without JavaScript`, async () => {
+  test(`${domain}: only Astro's own inline style`, async () => {
     const html = await read(`dist/${key}/index.html`);
-    assert.equal([...html.matchAll(/role="tabpanel"/g)].length >= 5, true);
-    const showcase = html.split('data-app-showcase')[1].split('</astro-island>')[0];
-    assert.equal([...showcase.matchAll(/role="tabpanel"/g)].length, 5, 'all five views are rendered');
-    // Without JavaScript the layout's <noscript> stylesheet shows the inactive views and hides the tabs.
-    const href = html.match(/<noscript><link rel="stylesheet" href="(\/_astro\/omnie-noscript\.[\w-]+\.css)"><\/noscript>/)?.[1];
-    assert(href, 'the layout links a <noscript> stylesheet');
-    const css = await read(`dist/${key}${href}`);
-    assert.match(css, /\[data-app-showcase\] \[role=tablist\]\{display:none\}/);
-    assert.match(css, /\[data-app-showcase\] \[role=tabpanel\]\[data-state=inactive\]\{[^}]*display:block/);
-    // No inline style was added for it: the only one is Astro's own for its islands.
     assert.deepEqual([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]), ['astro-island,astro-slot,astro-static-slot{display:contents}']);
-  });
-
-  test(`${domain}: every mockup has a responsive srcset and sizes, and the hero opens at full size`, async () => {
-    const html = await read(`dist/${key}/index.html`);
-    const images = [...html.matchAll(/<img\b[^>]*src="\/_astro\/[^"]+\.webp"[^>]*>/g)].map(m => m[0]);
-    assert(images.length >= 11, `${images.length} mockup images`);
-    for (const img of images) {
-      const srcset = img.match(/srcSet="([^"]+)"/i)?.[1];
-      assert(srcset, `no srcset: ${img.slice(0, 80)}`);
-      assert.deepEqual(srcset.split(', ').map(item => item.split(' ')[1]), ['480w', '800w', '1200w', '1600w', '1920w']);
-      assert.match(img, /sizes="[^"]*calc\(100vw - 2rem\)"/);
-    }
-    const showcase = html.split('data-app-showcase')[1].split('</astro-island>')[0];
-    const links = [...showcase.matchAll(/<a href="(\/_astro\/[^"]+\.webp)"[^>]*><img\b[^>]*src="([^"]+)"/g)];
-    assert.equal(links.length, 5, 'each hero view opens at full size');
-    for (const [, href, src] of links) assert.equal(href, src);
   });
 }
