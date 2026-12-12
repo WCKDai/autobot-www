@@ -42,7 +42,18 @@ try {
   }
 }
 
-await sharp(Buffer.from(iconSvg)).resize(180, 180).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'apple-touch-icon.png'));
+const OMNIE_SITE = KEY === 'omnie' || KEY === 'omnie-dk';
+// The Omnie sites' icons are the app icon itself (src/assets/omnie/app-icon.png, the glass octopus on its white tile from
+// the app's repository), trimmed to the tile and drawn at each size. The touch icon is flat on white, as iOS rounds it.
+const omnieIcon = () => sharp(resolve(ROOT, 'src/assets/omnie/app-icon.png')).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 });
+if (OMNIE_SITE) {
+  await omnieIcon().resize(180, 180).flatten({ background: '#ffffff' }).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'apple-touch-icon.png'));
+  for (const size of [192, 512]) await omnieIcon().resize(size, size).png({ compressionLevel: 9 }).toFile(resolve(DIST, `favicon-${size}.png`));
+  // The kit's SVG favicon is the earlier sharp mark; the Omnie sites no longer publish it.
+  await rm(resolve(DIST, 'favicon.svg'), { force: true });
+} else {
+  await sharp(Buffer.from(iconSvg)).resize(180, 180).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'apple-touch-icon.png'));
+}
 console.log('→ apple-touch-icon.png (180×180)');
 
 // The Tinyrex learning/media prototype is withdrawn. Keep its source, not its public payload.
@@ -60,7 +71,8 @@ if (KEY === 'omnie' || KEY === 'omnie-dk') {
 }
 
 // A tiny 32px PNG for clients that dislike SVG favicons.
-await sharp(Buffer.from(iconSvg)).resize(32, 32).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'favicon-32.png'));
+if (OMNIE_SITE) await omnieIcon().resize(32, 32).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'favicon-32.png'));
+else await sharp(Buffer.from(iconSvg)).resize(32, 32).png({ compressionLevel: 9 }).toFile(resolve(DIST, 'favicon-32.png'));
 // Each Omnie site has its own card, with its own domain (pnpm og:omnie); every other site rasterizes its kit's og.svg.
 if (KEY === 'omnie' || KEY === 'omnie-dk') {
   await copyFile(resolve(ROOT, 'src/assets/omnie/og', `${KEY === 'omnie-dk' ? 'omnie.dk' : 'omnie.sh'}.png`), resolve(DIST, 'og.png'));

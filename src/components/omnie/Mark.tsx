@@ -1,40 +1,41 @@
 import * as React from 'react';
-import kitData from '../../../brand/kit.json';
+import markAsset from '@/assets/omnie/omnie-mark.webp';
 import { cn } from '@/lib/utils';
 
-// The octopus and its curl (brand/kit.json, Omnie's `symbol`). Server-rendered only: never import this into an
-// island, or the kit's JSON would ship to the browser.
-const symbol = (kitData as unknown as { brands: { omnie: { symbol: { viewBox: string; d: string; curl: { viewBox: string; d: string } } } } }).brands.omnie.symbol;
+// The Omnie mark is the app's glass octopus (omnie.webp in the app's repository), standing alone: a cut-out on a
+// transparent ground, with no tile. It is the one image on the site and never a screenshot. Server-rendered only.
+const mark = markAsset as unknown as string | { src: string };
+const src = typeof mark === 'string' ? mark : mark.src;
 
-type MarkProps = React.ComponentProps<'svg'> & { label?: string };
+type MarkProps = Omit<React.ComponentProps<'img'>, 'src' | 'alt'> & { label?: string };
 
-function a11y(label?: string) {
-  return label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
-}
-
-/** The octopus, pure crisp vector in currentColor with no background. */
+/** The glass octopus. Decorative unless it is given a label. Sized by its className (size-*), square. */
 export function Octopus({ label, className, ...props }: MarkProps) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.viewBox} fill="currentColor" shapeRendering="geometricPrecision" focusable="false" className={cn('shrink-0 text-white', className)} {...a11y(label)} {...props}>
-      <path d={symbol.d} />
-    </svg>
+    <img
+      src={src}
+      width={384}
+      height={384}
+      alt={label ?? ''}
+      decoding="async"
+      draggable={false}
+      data-omnie-mark=""
+      className={cn('shrink-0 select-none object-contain', className)}
+      {...props}
+    />
   );
 }
 
-/** The curl: one arm's tightening tip, the motif that runs through the page. Decorative, in currentColor. */
-export function Curl({ className, ...props }: React.ComponentProps<'svg'>) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox={symbol.curl.viewBox} fill="currentColor" shapeRendering="geometricPrecision" focusable="false" aria-hidden="true" data-curl="" className={cn('shrink-0', className)} {...props}>
-      <path d={symbol.curl.d} />
-    </svg>
-  );
+/** A small bead of glass, the site's quiet marker: a section's number, a list's bullet. Decorative. */
+export function Bead({ className }: { className?: string }) {
+  return <span aria-hidden="true" data-bead="" className={cn('omnie-bead inline-block size-2 shrink-0 rounded-full', className)} />;
 }
 
-/** A section's marker: the curl, then the section's number and name in mono. */
+/** A section's marker: the bead, then the section's number and name in mono. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p className={cn('text-muted-foreground flex items-center gap-2 font-mono text-xs', className)}>
-      <Curl className="h-2.5 w-auto opacity-80" />
+      <Bead />
       {children}
     </p>
   );

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The Omnie social cards, one per site, so omnie.dk's card reads omnie.dk and omnie.sh's reads omnie.sh. Renders
- * scripts/og-omnie.html (the octopus from brand/kit.json) with the installed Chrome and writes
+ * scripts/og-omnie.html (the glass octopus, src/assets/omnie/omnie-mark.webp) with the installed Chrome and writes
  * src/assets/omnie/og/<domain>.png, which scripts/postbuild.mjs publishes as that site's /og.png:
  *
  *   pnpm og:omnie
@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src/assets/omnie/og');
 const CHROME = process.env.CHROME_BIN
   || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 
 /** Renders the card for `key` ('omnie' or 'omnie-dk') to a PNG buffer. */
 export async function renderOmnieOg(browser, origin, key) {
@@ -30,7 +30,7 @@ export async function renderOmnieOg(browser, origin, key) {
   } finally { await page.close(); }
 }
 
-/** Serves the repository read-only on a local port, for the card's fonts and kit. */
+/** Serves the repository read-only on a local port, for the card's fonts and mark. */
 export async function serveRoot() {
   const server = createServer(async (req, res) => {
     try {

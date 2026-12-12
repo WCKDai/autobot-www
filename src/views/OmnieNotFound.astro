@@ -4,7 +4,7 @@
 import Omnie from '../layouts/Omnie.astro';
 import { meta } from '../data/site';
 import { buttonVariants } from '../components/ui/button';
-import { Curl, Octopus } from '../components/omnie/Mark';
+import { Bead, Octopus } from '../components/omnie/Mark';
 
 const da = meta.key === 'omnie-dk';
 const t = da
@@ -33,7 +33,7 @@ const t = da
     <div class="relative mx-auto flex min-h-[60dvh] w-full max-w-6xl flex-col items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
       <Octopus className="size-12" />
       <p class="text-muted-foreground mt-8 inline-flex items-center gap-2 font-mono text-xs">
-        <Curl className="h-2 w-auto opacity-80" />{t.label}
+        <Bead />{t.label}
       </p>
       <h1 class="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">{t.heading}</h1>
       <p class="text-muted-foreground mt-5 max-w-md text-base leading-relaxed sm:text-lg">{t.text}</p>

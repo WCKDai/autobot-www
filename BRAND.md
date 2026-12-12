@@ -38,7 +38,7 @@ version of the kit at `/brand/`; wckd.ai's home is the master kit.
 | Sovware | sovware.io | The production arm for the stack | `s` | grey `#6B6F73` (light `#B4B8BC` on ink) |
 | Autobot | autobot.sh | Private AI on your phone and your machine | `a` | deep purple `#4A1D96` (light `#9F7AEA` on ink) |
 | Invincible | invincible.sh | AI gateway and decentralized compute | `i` | bright gold `#A86F00` (light `#FFC020` on ink) |
-| Omnie | omnie.sh / omnie.dk | Project overview for Danish contractors: budgets and e-conomic in one place | the octopus (vector, monochrome: `#0E0E10` on paper, `#F4F4F5` on ink) | phthalo green `#0B5D45` (light `#2FB98A` on ink) |
+| Omnie | omnie.sh / omnie.dk | Project overview for Danish contractors: budgets and e-conomic in one place | the glass octopus (the app's `omnie.webp`, standing alone; the app icon for favicons) | the app's glass world: deep glass blue `#335f91` (`#a9c3e3` on night glass); phthalo green stays the kit's state color |
 | Nightfall | nightfall.sh | Archived CAD research; reference for PolyCore | `n` | archived grey `#8E8A84` (`#6E6A64` on ink) |
 | Niobium | niobium.sh | A pixel-art home for your AI team | `n.` (the n and its companion pixel) | archived grey `#85807A` (`#77726B` on ink) |
 | Polykrom | polykrom.app | Parametric CAD | `p` | electric lime `#CCFF00` (olive `#6E8600` on paper) |
@@ -67,15 +67,14 @@ the app icons (the symbol on white), the wordmarks' marks (the symbol before the
 JetBrains Mono), the favicons, and three rows of half blocks beside a terminal header.
 
 - Scale in whole pixels only; never smooth, round, outline or recolor.
-- One exception: Omnie's mark is the Omnie Project app icon's octopus, a vector `symbol` in
-  `brand/kit.json` (one flat path, its own paper and ink colors). `gen.py` draws every Omnie file
-  from it; the pixel `o` stays in the kit for terminals. Omnie's site is ink-first (dark in every
-  browser), and its phthalo signal is kept for status, not for the mark.
-- Omnie's one motif is the octopus's curl: one arm's tightening tip (`symbol.curl` in the kit,
-  `curl-paper.svg` and `curl-ink.svg`). Monochrome and sparing: section markers, the hero, quiet
-  accents and hover detail. The Omnie homepage is the family's one shadcn/ui page: zinc surfaces,
-  1 px borders and cards, Inter for reading and the mono for labels.
-- The symbol is the only ornament. No illustration, mascots, halftones, gradients or glows.
+- One exception: Omnie's mark is the Omnie Project app's glass octopus (`omnie.webp` from the app's repository, a cut-out
+  on transparent, never on a tile), and its favicons and touch icon are the app icon (`src/assets/omnie/`). The vector
+  `symbol` in `brand/kit.json` and the files `gen.py` draws from it stay for the family directory; the Omnie pages no
+  longer use them. Omnie's site follows the app's glass world (omnieproject `DESIGN.md`): light by default and night
+  glass under `prefers-color-scheme: dark`, liquid glass on the bar and panels with opaque fallbacks for
+  `prefers-reduced-transparency` and no `backdrop-filter`, and the page's one image is the octopus (no screenshots).
+  The Omnie homepage is the family's one shadcn/ui page: 1 px borders and cards, Inter for reading and the mono for labels.
+- On the other family sites the symbol is the only ornament: no illustration, mascots, halftones, gradients or glows. Omnie's pages are the exception and follow the app's glass world (frosted glass, soft light, the icon's halftone), with no illustration or mascot beyond the octopus.
 
 ## Neutrals and states
 

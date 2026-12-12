@@ -34,7 +34,7 @@ try {
     await new Promise(done => server.listen(0, '127.0.0.1', done));
     const origin = `http://127.0.0.1:${server.address().port}`;
     try {
-      for (const [width, colorScheme] of [[1440, 'light'], [768, 'light'], [390, 'light'], [320, 'light'], [1440, 'dark']]) {
+      for (const [width, colorScheme] of [[1440, 'light'], [768, 'light'], [390, 'light'], [320, 'light'], [1440, 'dark'], [390, 'dark']]) {
         const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme, reducedMotion: 'reduce' });
         try {
           const page = await context.newPage();
@@ -92,7 +92,7 @@ try {
           await page.waitForURL(/#connect$/);
           assert(await page.locator('#connect').isVisible(), 'Omnie Connect section is reachable from the keyboard');
           assert.equal(await page.locator('#connect a[href="https://e-conomic.omnie.dk"]').count(), 1);
-          // Ink-first in every browser scheme, with AA contrast for every visible piece of text, the example included,
+          // Light by default and dark beside it, with AA contrast for every visible piece of text, the example included,
           // against the surface it actually sits on (cards and translucent bars composited over the ground).
           const contrast = await page.evaluate(() => {
             const canvas = document.createElement('canvas');
@@ -118,7 +118,8 @@ try {
             }
             return { ground: getComputedStyle(document.body).backgroundColor, count: texts.length, worst };
           });
-          assert.equal(contrast.ground, 'rgb(14, 14, 16)', 'Omnie is ink-first');
+          // Light glass by default, night glass beside it: the ground follows the browser's scheme.
+          assert.equal(contrast.ground, colorScheme === 'dark' ? 'rgb(12, 16, 22)' : 'rgb(237, 241, 245)', `Omnie is ${colorScheme} glass`);
           assert(contrast.count > 100, `checked ${contrast.count} text elements`);
           assert(contrast.worst.ratio >= 4.5, `text contrast ${contrast.worst.ratio.toFixed(2)} is below AA: "${contrast.worst.text}"`);
           // The FAQ, by keyboard: Enter opens an answer and closes it again.
@@ -154,13 +155,13 @@ try {
         const failures = [];
         page.on('response', response => { if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`); });
         assert((await page.goto(origin, { waitUntil: 'networkidle' })).ok());
-        assert.equal(await page.locator('#project article h3').count(), 4, 'The four chapters read without JavaScript');
-        assert.equal(await page.locator('main img').count(), 0, 'No screenshots of the app');
+        assert.equal(await page.locator('#project article h3').count(), 6, 'The six chapters read without JavaScript');
+        assert.equal(await page.locator('main img:not([data-omnie-mark])').count(), 0, 'No screenshots of the app: the glass octopus is the only image');
         assert((await page.goto(`${origin}/404.html`, { waitUntil: 'networkidle' })).ok());
         assert.equal(await page.locator('html').getAttribute('lang'), lang);
         assert.equal(await page.locator('h1').innerText(), lang === 'da' ? 'Siden findes ikke.' : 'Page not found.');
         assert.equal(await page.locator('main a[href^="http"]').count(), 0, 'The 404 links nowhere else');
-        assert((await page.locator('[data-omnie-404] svg').first().boundingBox()).width <= 64, 'The 404 is styled (its mark at size-12)');
+        assert((await page.locator('[data-omnie-404] img').first().boundingBox()).width <= 64, 'The 404 is styled (its mark at size-12)');
         await page.getByRole('link', { name: lang === 'da' ? 'Til forsiden' : 'Back to the home page' }).click();
         await page.waitForURL(`${origin}/`);
         assert.equal(await page.locator('#app-preview').count(), 1, 'The 404 leads home');
@@ -170,7 +171,7 @@ try {
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'No horizontal overflow on the 404');
         assert.deepEqual(failures, [], `${key}/no-js`);
-        console.log(`PASS ${domain}: without JavaScript, the chapters read and no image loads; the Omnie 404 in ${lang} leads home`);
+        console.log(`PASS ${domain}: without JavaScript, the chapters read and the glass octopus is the only image; the Omnie 404 in ${lang} leads home`);
       } finally { await context.close(); }
     } finally { await new Promise(done => server.close(done)); }
   }
