@@ -3,37 +3,39 @@
 <head>
 <meta charset="utf-8">
 <!-- The Omnie social cards, one per site (scripts/build-og-omnie.mjs): ?site=omnie (omnie.sh) or ?site=omnie-dk (omnie.dk). -->
+
 <style>
   @font-face { font-family: 'Inter'; src: url('../public/fonts/lab/inter-latin.woff2') format('woff2'); font-weight: 400 700; }
   @font-face { font-family: 'JetBrains Mono'; src: url('../public/fonts/lab/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 400 700; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
+  /* The app's glass world, light: a cool white ground with daylight from above, slate ink, the glass octopus alone. */
   body {
-    background: #0E0E10; color: #FAFAFA; padding: 72px 88px 64px;
+    background: radial-gradient(130% 70% at 62% -14%, #ffffff 0%, rgba(255,255,255,0) 64%), #EDF1F5; color: #17202B; padding: 72px 88px 64px;
     font-family: 'Inter', sans-serif; display: flex; flex-direction: column; position: relative;
   }
-  .grid {
+  .dots {
     position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse at 20% 30%, #000 20%, transparent 75%);
+    background-image: radial-gradient(circle, rgba(64,86,114,.4) .8px, transparent 1.15px); background-size: 6px 6px; opacity: .45;
+    mask-image: radial-gradient(ellipse at 85% 45%, #000 10%, transparent 70%);
   }
-  .top { display: flex; align-items: center; gap: 22px; position: relative; }
-  .top svg { width: 92px; height: 92px; fill: #FFFFFF; }
-  .top b { font-size: 64px; font-weight: 600; letter-spacing: -0.04em; }
+  .mark { position: absolute; right: 70px; top: 96px; width: 360px; height: 360px; filter: drop-shadow(0 18px 28px rgba(40,62,92,.25)); }
+  .top { display: flex; align-items: center; gap: 18px; position: relative; }
+  .top b { font-size: 60px; font-weight: 600; letter-spacing: -0.04em; }
   h1 { position: relative; margin-top: 64px; font-size: 76px; line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; }
-  .sub { position: relative; margin-top: 22px; font-size: 26px; line-height: 1.4; color: #A1A1AA; max-width: 940px; }
+  .sub { position: relative; margin-top: 22px; font-size: 26px; line-height: 1.4; color: #4F5B69; max-width: 640px; }
   .bottom {
     position: relative; margin-top: auto; display: flex; justify-content: space-between; align-items: baseline;
-    padding-top: 22px; border-top: 1px solid #27272A; font-family: 'JetBrains Mono', monospace;
+    padding-top: 22px; border-top: 1px solid rgba(64,86,114,.3); font-family: 'JetBrains Mono', monospace;
   }
-  .domain { font-size: 28px; color: #FAFAFA; }
-  .apps { font-size: 17px; color: #A1A1AA; }
+  .domain { font-size: 28px; color: #17202B; }
+  .apps { font-size: 17px; color: #4F5B69; }
 </style>
 </head>
 <body>
-<div class="grid"></div>
-<div class="top"><svg id="mark" viewBox="0 0 800 800" aria-hidden="true"><path id="mark-path"/></svg><b>omnie</b></div>
+<div class="dots"></div>
+<img class="mark" src="../src/assets/omnie/omnie-mark.webp" alt="">
+<div class="top"><b>omnie</b></div>
 <h1 id="headline"></h1>
 <p class="sub" id="sub"></p>
 <div class="bottom"><span class="domain" id="domain"></span><span class="apps">Omnie Project · Omnie Connect</span></div>
@@ -48,12 +50,7 @@
   document.getElementById('headline').innerHTML = site.headline;
   document.getElementById('sub').textContent = site.sub;
   document.getElementById('domain').textContent = site.domain;
-  window.ready = fetch('../brand/kit.json').then(r => r.json()).then(kit => {
-    const symbol = kit.brands.omnie.symbol;
-    document.getElementById('mark').setAttribute('viewBox', symbol.viewBox);
-    document.getElementById('mark-path').setAttribute('d', symbol.d);
-    return document.fonts.ready;
-  });
+  window.ready = Promise.all([...[...document.images].map(i => i.decode()), document.fonts.ready]);
 </script>
 </body>
 </html>

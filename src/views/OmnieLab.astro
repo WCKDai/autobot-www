@@ -4,7 +4,7 @@ import { meta } from '../data/site';
 import report from '../data/omnie-report.json';
 import { Badge } from '../components/ui/badge';
 import { buttonVariants } from '../components/ui/button';
-import { Curl, Eyebrow, Octopus } from '../components/omnie/Mark';
+import { Bead, Eyebrow, Octopus } from '../components/omnie/Mark';
 import {
   Chapters,
   Connect,
@@ -24,11 +24,11 @@ const da = meta.key === 'omnie-dk';
 const locale = da ? 'da-DK' : 'en-GB';
 
 const t = da ? {
-  status: 'i pilot · under udvikling · Mac · Windows i test',
+  status: 'i pilot · under udvikling · Mac signeret og notariseret · Windows i test',
   headline: ['hvert projekt.', 'ét overblik.'],
-  intro: 'Omnie er desktop-appen til danske entreprenører: facade-, elevator- og installationsfirmaer m.fl. Den samler jeres lokale Budgetark og tallene fra e-conomic i ét roligt overblik, så ejeren, bogholderen og projektlederne ser, hvor hvert projekt står — og hvor det ender.',
+  intro: 'Omnie er desktop-appen til danske entreprenører. Den samler jeres lokale Budgetark og tallene fra e-conomic i ét roligt overblik, så ejeren, bogholderen og projektlederne ser, hvor hvert projekt står — og hvor det ender.',
   primary: 'Se Omnie Project', secondary: 'Om Omnie Connect',
-  specStrip: ['macOS (Apple Silicon & Intel) · Windows i test', 'Dansk og engelsk', 'Mørkt og lyst tema', 'Nøjagtig øre-regning'],
+  specStrip: ['macOS (Apple Silicon & Intel) · Windows i test', 'Dansk og engelsk', 'Lyst og mørkt tema', 'Nøjagtig øre-regning', 'Webversion på vej'],
   questionsLabel: 'Fem spørgsmål, ét sted at se svaret',
   questions: [
     { question: 'Hvad solgte vi det til?', answerSource: 'Budgetark' },
@@ -38,8 +38,20 @@ const t = da ? {
     { question: 'Hvorfor?', answerSource: 'Postlinjer' },
   ] as QuestionItem[],
   projectLabel: '01 / Omnie Project', projectTitle: 'Designet til hverdagen mellem kontor og byggeplads.',
-  projectIntro: 'Omnie Project er desktop-appen til Mac, med Windows i test. Den er i pilot hos en første kunde og under udvikling — bygget til hurtigt overblik med tastaturgenveje, klare kildemærker og præcise tal.',
+  projectIntro: 'Omnie Project er desktop-appen til Mac, signeret og notariseret, med Windows i test. Den er i pilot hos en første kunde og under udvikling — bygget til hurtigt overblik med tastaturgenveje, klare kildemærker og præcise tal, og til at drive et projekt fra budget til fakturering.',
   chapters: [
+    {
+      id: 'budget',
+      eyebrow: 'Budgetark · Justér i Omnie',
+      badge: 'Kun på din computer',
+      title: 'Budgettet fra Budgetarket. Rettelser gemt hos jer.',
+      description: 'Omnie læser jeres Budgetark-regneark og lader jer rette en linjes revideret budget direkte i appen, uden at åbne Excel. Budgetarket bliver aldrig skrevet i: rettelserne gemmes på computeren, i en fil for sig.',
+      points: [
+        { label: 'Justeret i Omnie', detail: 'En rettet linje viser Budgetarkets eget tal ved siden af, i omkostningstabellen, nøgletallene, listen og prognosen.' },
+        { label: 'Fortryd og fjern', detail: 'Den sidste ændring kan fortrydes, mens appen er åben, og en justering kan fjernes igen. Er Budgetarket ændret siden, siger linjen det.' },
+        { label: 'Aldrig videre', detail: 'Rettelserne sendes ikke til e-conomic, Omnie Connect eller nogen AI.' },
+      ],
+    },
     {
       id: 'forecast',
       eyebrow: 'Projektets side · Hvor ender vi?',
@@ -53,15 +65,28 @@ const t = da ? {
       ],
     },
     {
-      id: 'timeline',
-      eyebrow: 'Tidslinje & pengestrøm',
-      badge: '⌘2 · Eksport',
-      title: 'Tidsplan og likviditet på samme akse.',
-      description: 'Budgetarkenes månedskolonner bliver til én samlet tidslinje over hele porteføljen. Direkte under bjælkerne står månedens samlede omkostninger og fakturering, så spidsbelastninger og likviditetshuller ses i god tid.',
+      id: 'payments',
+      eyebrow: 'Betalingsplan & Timer',
+      badge: 'Fra samme regneark',
+      title: 'Betalingsplanen mod e-conomic. Timerne ved siden af.',
+      description: 'På projektets side stiller Betalingsplanen det, arket siger er faktureret, op mod det, e-conomic siger, og viser forskellen helt ned til øre. Timer viser budgetterede, producerede og brugte timer fra samme regneark.',
       points: [
-        { label: 'Udfyldt vs. planlagt', detail: 'Måneder med bogførte tal skiller sig klart ud fra kommende måneder omkring dags dato.' },
+        { label: 'Stemmer, eller ikke', detail: 'En forskel står med, hvad der er højest og hvor meget, aldrig hvem der har ret. Er noget ikke læst eller ikke kendt, står der en streg og hvorfor, aldrig 0.' },
+        { label: 'Rater og ændringsordrer', detail: 'Hver rate med beløb ekskl. moms og om den er faktureret; kontraktsum, mangler at fakturere og næste rate står øverst.' },
+        { label: 'Timer', detail: 'Budgetterede, producerede og brugte timer og afvigelsen, og “Ikke udfyldt endnu”, hvor ingen har udfyldt dem.' },
+        { label: 'Kundens oplysninger', detail: 'Kundens navn, mail, telefon og CVR i arket læses, vises og eksporteres aldrig.' },
+      ],
+    },
+    {
+      id: 'timeline',
+      eyebrow: 'Faser & Tidslinje',
+      badge: '⌘2 · Excel og CSV',
+      title: 'Projektets fase og hele porteføljen på én akse.',
+      description: 'Hvert projekt har en fase, som I selv sætter med dato og kan fortryde: fra Tilbud over Udførelse og Aflevering til Garanti. Budgetarkenes månedskolonner bliver til én samlet tidslinje med fasen under hver række og månedens omkostninger og fakturering under bjælkerne.',
+      points: [
+        { label: 'Ti faser, aldrig et gæt', detail: 'Et projekt uden fase viser “Ingen fase”. Listen kan indsnævres til én fase, og en fase ændrer ingen tal.' },
         { label: 'Samlet måned for måned', detail: 'Omkostninger og fakturering for alle igangværende projekter summeret under samme månedsakse.' },
-        { label: 'Tabel og eksport', detail: 'Skift direkte til tabelvisning eller eksportér hele overblikket til Excel eller CSV.' },
+        { label: 'Excel og CSV', detail: 'Listen, Tidslinjen og hvert projekt kan eksporteres til Excel eller CSV, og fasen står sidst på hver række.' },
       ],
     },
     {
@@ -69,7 +94,7 @@ const t = da ? {
       eyebrow: 'Bemanding',
       badge: 'Kun på din computer',
       title: '12 ugers bemanding — uden at dele planen med nogen.',
-      description: 'Fordel tømrere, smede, montører og projektledere uge for uge over tolv uger. Appen fanger dobbeltbookinger automatisk, tæller ledige pr. uge og fordeler forventede ind- og udbetalinger — udelukkende lokalt på maskinen.',
+      description: 'Fordel medarbejdere og projektledere uge for uge over tolv uger. Appen fanger dobbeltbookinger automatisk, tæller ledige pr. uge og fordeler forventede ind- og udbetalinger — udelukkende lokalt på maskinen.',
       points: [
         { label: 'På to projekter på én gang', detail: 'Dobbeltbookede personer og uger markeres direkte på rækken og i oversigten nederst.' },
         { label: 'Ledige & Ind/Ud (t kr.)', detail: 'Se hvor mange der er ledige hver uge, og hvad de planlagte projekter ventes at trække ind og ud.' },
@@ -106,10 +131,10 @@ const t = da ? {
   tabsLabel: 'Projektets visninger', tabs: { overview: 'Overblik', economic: 'Fra e-conomic', months: 'Måned for måned' },
   fictional: 'Eksempel med fiktive data. Ikke en rigtig kunde og ikke en live forbindelse.',
   features: [
-    ['Projektlisten & genveje', ['Alle projekter i porteføljen på én liste med status, budgetbar og kildemærke.', 'Hurtig søgning (⌘K), filtre og eksport til Excel eller CSV.']],
-    ['Projektets side', ['Nøgletal og nøjagtig øre-regning uden afrundingsfejl.', 'Hvor ender vi?: prognose efter én enkel regel, vurdering mod det oprindelige budget og fakturering mod udført arbejde.', 'Fra e-conomic: bogført efter omkostningstype og faktureret ved siden af projektkortet.']],
-    ['Plan og opfølgning', ['Tidslinje med samlet månedlig pengestrøm.', 'Bemanding: 12-ugers plan med dobbeltbooking-tjek, ledige og kroner pr. uge.', 'Til rettelse: samlet liste over regnearksfejl og manglende parringer.']],
-    ['Platform og data', ['Til Mac (Apple Silicon & Intel). Windows-udgaven er i test: endnu ikke signeret og ikke afprøvet på en rigtig Windows-pc.', 'Budgetarkene og bemandingsplanen bliver på jeres egen computer.', 'Spørg AI sender kun, når I spørger og har set det: Budgetarkets tal for ét projekt, eller fra projektlisten for alle projekter. Intet fra e-conomic, før e-conomic har godkendt det.']],
+    ['Projektlisten & eksport', ['Alle projekter i porteføljen på én liste med status, budgetbar, kildemærke og fase, som kan indsnævres til én fase.', 'Hurtig søgning (⌘K), filtre og eksport til Excel eller CSV, for listen, Tidslinjen og hvert projekt.']],
+    ['Projektets side', ['Nøgletal og nøjagtig øre-regning uden afrundingsfejl.', 'Hvor ender vi?: prognose efter én enkel regel, vurdering mod det oprindelige budget og fakturering mod udført arbejde.', 'Fra e-conomic, Betalingsplan mod e-conomic, Timer og Fase side om side med budgettet.']],
+    ['Plan og opfølgning', ['Tidslinje med samlet månedlig pengestrøm og fasen under hver række.', 'Bemanding: 12-ugers plan med dobbeltbooking-tjek, ledige og kroner pr. uge.', 'Til rettelse: samlet liste over regnearksfejl og manglende parringer.']],
+    ['Platform og data', ['Til Mac (Apple Silicon & Intel), signeret og notariseret. Windows-udgaven er i test: endnu ikke signeret og ikke afprøvet på en rigtig Windows-pc.', 'Signerede opdateringer i appen, som kun installeres, når I klikker. Budgetark, rettelser, faser og bemanding bliver på jeres egen computer.', 'Spørg AI sender kun, når I spørger og har set det. Intet fra e-conomic, før e-conomic har godkendt det.', 'En webversion er på vej: den samme app i browseren, med data gemt i jeres browser.']],
   ] as [string, string[]][],
   flowLabel: '02 / sådan virker det', flowTitle: 'Fra regnskab og budgetark til overblik, i én retning.',
   flowIntro: 'Tallene går én vej: fra e-conomic gennem Omnie Connect og fra jeres egne Budgetark-filer lokalt — samlet i Omnie Project. Intet skrives tilbage.',
@@ -133,7 +158,7 @@ const t = da ? {
       role: 'Overblikket',
       tag: 'Mac · Windows i test',
       text: 'Desktop-appen lægger tallene fra e-conomic sammen med jeres lokale budgetark i hukommelsen og regner prognoser, tidslinje og bemanding ud.',
-      detail: 'Budgetark og bemandingsplan bliver lokalt på computeren.',
+      detail: 'Budgetark, rettelser, faser og bemandingsplan bliver lokalt på computeren.',
     },
   ] as FlowStep[],
   connectLabel: '03 / Omnie Connect', connectTitle: 'Læser fra e-conomic. Skriver aldrig.',
@@ -148,21 +173,23 @@ const t = da ? {
   faqs: [
     ['Kan jeg logge ind eller forbinde e-conomic her?', 'Nej. Denne side er en produktside uden login. Den forbinder ikke til e-conomic og behandler ingen regnskabsdata. Forbindelsen oprettes inde fra Omnie Project, gennem Omnie Connect.'],
     ['Kan Omnie ændre noget i vores regnskab?', 'Nej. Omnie Connect læser kun. Det skriver aldrig i regnskabet, læser kun, når nogen beder om det, og gemmer ingen regnskabsdata.'],
-    ['Hvor ligger vores budgetter og bemanding?', 'Budgetarkene og bemandingsplanen bliver på jeres egen computer. Spørg AI sender kun noget, når I stiller et spørgsmål og har set præcis, hvad der sendes: appens faste instruks til modellen, spørgsmålet og Budgetarkets tal (nummer, navn, status og beløb) for det ene projekt, når I spørger fra projektets side, eller for alle projekter, når I spørger fra projektlisten. En AI-udbyder på internettet får dem kun med organisationens samtykke. Intet læst fra e-conomic sendes til nogen AI-model, heller ikke en på computeren, før e-conomic har godkendt den brug. Bemandingsplanen sendes aldrig.'],
-    ['Hvilke computere kører Omnie Project på?', 'Omnie Project er til Mac (Apple Silicon og Intel). En Windows-udgave (x64) er i test: den er endnu ikke signeret og ikke afprøvet på en rigtig Windows-pc. Appen har både dansk og engelsk brugerflade samt mørkt og lyst tema.'],
-    ['Kan vi hente Omnie Project?', 'Ikke endnu. Omnie Project er i pilot hos en første kunde og under udvikling. Der er endnu ingen offentlig adgang eller installationspakke på denne side.'],
+    ['Hvor ligger vores budgetter og bemanding?', 'Budgetarkene, jeres rettelser til budgetterne, projekternes faser og bemandingsplanen bliver på jeres egen computer, i filer for sig. Budgetarket skrives der aldrig i. Spørg AI sender kun noget, når I stiller et spørgsmål og har set præcis, hvad der sendes: appens faste instruks til modellen, spørgsmålet og Budgetarkets tal (nummer, navn, status og beløb) for det ene projekt, når I spørger fra projektets side, eller for alle projekter, når I spørger fra projektlisten. En AI-udbyder på internettet får dem kun med organisationens samtykke. Intet læst fra e-conomic sendes til nogen AI-model, heller ikke en på computeren, før e-conomic har godkendt den brug. Bemandingsplanen sendes aldrig.'],
+    ['Hvilke computere kører Omnie Project på?', 'Omnie Project er til Mac (Apple Silicon og Intel), signeret og notariseret. En Windows-udgave (x64) er i test: den er endnu ikke signeret og ikke afprøvet på en rigtig Windows-pc. Appen har både dansk og engelsk brugerflade og starter i lyst tema, med mørkt tema ved siden af.'],
+    ['Opdaterer appen sig selv?', 'Ja, med signerede opdateringer. Omnie ser højst én gang om dagen, om der er en ny version, og viser det som et lille kort. Intet hentes eller installeres, før I klikker, og en opdatering installeres kun, hvis den er signeret med Omnies opdateringsnøgle. Tjekket indeholder intet om jeres projekter eller tal, og det kan slås fra i indstillingerne.'],
+    ['Kan vi hente Omnie Project?', 'Ikke fra denne side. Omnie Project er i pilot hos en første kunde og under udvikling. Der er ingen download her.'],
+    ['Kommer der en webversion?', 'Ja, en webversion er på vej: den samme app i browseren, med data gemt i jeres browser. Den er ikke tilgængelig endnu, og der er ingen dato.'],
     ['Hvad er tallene på denne side?', 'Et eksempel med fiktive data, regnet sammen på samme måde som i Omnie Project. Det er ikke en rigtig kundes økonomi.'],
     ['Hvad med de tidligere Omnie-apps?', 'De tidligere udvikler- og redigeringsværktøjer udvikles ikke videre som Omnie og siger intet om, hvad Omnie Project og Omnie Connect kan.'],
   ],
   closingLabel: 'omnie / budget og regnskab', closing: ['budgettet og regnskabet.', 'ét sted.'],
-  closingText: 'Omnie Project er i pilot hos en første kunde og under udvikling — til Mac, med Windows i test. Der er endnu ingen offentlig adgang.',
+  closingText: 'Omnie Project er i pilot hos en første kunde og under udvikling — til Mac, med Windows i test. En webversion er på vej. Der er ingen download her.',
   back: 'Til toppen', skip: 'Spring til indhold', navigation: 'Hovednavigation',
 } : {
-  status: 'in pilot · in development · Mac · Windows in testing',
+  status: 'in pilot · in development · Mac signed and notarized · Windows in testing',
   headline: ['every project.', 'one overview.'],
-  intro: 'Omnie is the desktop app for Danish contractors: facade, elevator and installation firms, among others. It brings your local Budgetark spreadsheets and your e-conomic figures into one calm overview, so the owner, the bookkeeper and the project managers see where every project stands — and where it will end up.',
+  intro: 'Omnie is the desktop app for Danish contractors. It brings your local Budgetark spreadsheets and your e-conomic figures into one calm overview, so the owner, the bookkeeper and the project managers see where every project stands — and where it will end up.',
   primary: 'See Omnie Project', secondary: 'About Omnie Connect',
-  specStrip: ['macOS (Apple Silicon & Intel) · Windows in testing', 'Danish and English', 'Dark and light themes', 'Exact øre arithmetic'],
+  specStrip: ['macOS (Apple Silicon & Intel) · Windows in testing', 'Danish and English', 'Light and dark themes', 'Exact øre arithmetic', 'Web version on the way'],
   questionsLabel: 'Five questions, one place to see the answer',
   questions: [
     { question: 'What did we sell it for?', answerSource: 'Budgetark' },
@@ -172,8 +199,20 @@ const t = da ? {
     { question: 'Why?', answerSource: 'Cost lines' },
   ] as QuestionItem[],
   projectLabel: '01 / Omnie Project', projectTitle: 'Built for the daily work between office and site.',
-  projectIntro: 'Omnie Project is the desktop app for Mac, with Windows in testing. It is in pilot with a first customer and in development — designed for fast keyboard navigation, clear source labels and exact figures.',
+  projectIntro: 'Omnie Project is the desktop app for Mac, signed and notarized, with Windows in testing. It is in pilot with a first customer and in development — designed for fast keyboard navigation, clear source labels and exact figures, and for running a project from budget to invoice.',
   chapters: [
+    {
+      id: 'budget',
+      eyebrow: 'Budgetark · Adjust in Omnie',
+      badge: 'On your computer only',
+      title: 'The budget from the Budgetark. Edits kept with you.',
+      description: 'Omnie reads your Budgetark spreadsheets and lets you edit a line’s revised budget right in the app, without opening Excel. The Budgetark is never written to: the edits are kept on your computer, in a file of their own.',
+      points: [
+        { label: 'Adjusted in Omnie', detail: 'An edited line shows the Budgetark’s own figure beside it, in the cost table, the key figures, the list and the forecast.' },
+        { label: 'Undo and remove', detail: 'The last change can be undone while the app is open, and an edit can be removed again. If the Budgetark has changed since, the line says so.' },
+        { label: 'Never sent on', detail: 'The edits are not sent to e-conomic, Omnie Connect or any AI.' },
+      ],
+    },
     {
       id: 'forecast',
       eyebrow: 'Project page · Where will we end up?',
@@ -187,15 +226,28 @@ const t = da ? {
       ],
     },
     {
-      id: 'timeline',
-      eyebrow: 'Timeline & cashflow',
-      badge: '⌘2 · Export',
-      title: 'Schedule and monthly cashflow on one axis.',
-      description: 'Monthly columns from every Budgetark combine into one portfolio timeline. Directly beneath the bars sit summed monthly costs and invoicing, surfacing peak load and cashflow gaps early.',
+      id: 'payments',
+      eyebrow: 'Betalingsplan & Timer',
+      badge: 'From the same workbook',
+      title: 'The payment plan against e-conomic. The hours beside it.',
+      description: 'On a project’s page the Betalingsplan sets what the sheet says is invoiced beside what e-conomic says, and shows the difference to the øre. Timer shows budgeted, produced and used hours from the same workbook.',
       points: [
-        { label: 'Recorded vs planned', detail: 'Months with booked figures stand clearly apart from upcoming planned months around today.' },
+        { label: 'Matches, or not', detail: 'A difference says which side is higher and by how much, never which is right. Where something is not read or not known, there is a dash and the reason, never 0.' },
+        { label: 'Instalments and change orders', detail: 'Each instalment with its amount excl. VAT and whether it is invoiced; the contract sum, what is left to invoice and the next instalment sit on top.' },
+        { label: 'Hours', detail: 'Budgeted, produced and used hours and the deviation, and “not filled in yet” where nobody has filled them in.' },
+        { label: 'The customer’s details', detail: 'The customer’s name, e-mail, phone and CVR in the sheet are never read, shown or exported.' },
+      ],
+    },
+    {
+      id: 'timeline',
+      eyebrow: 'Phases & timeline',
+      badge: '⌘2 · Excel and CSV',
+      title: 'A project’s phase and the whole portfolio on one axis.',
+      description: 'Each project has a phase that you set with a date and can undo: from Tilbud (quote) through Udførelse (execution) and Aflevering (handover) to Garanti (warranty). Monthly columns from every Budgetark combine into one timeline, with the phase under each row and summed monthly costs and invoicing beneath the bars.',
+      points: [
+        { label: 'Ten phases, never a guess', detail: 'A project with no phase says “Ingen fase”. The list can be narrowed to one phase, and a phase changes no figure.' },
         { label: 'Combined month by month', detail: 'Costs and invoicing across active projects summed directly beneath the same month columns.' },
-        { label: 'Table and export', detail: 'Toggle to a structured table or export the full schedule to Excel or CSV.' },
+        { label: 'Excel and CSV', detail: 'The list, the timeline and each project can be exported to Excel or CSV, with the phase last on each row.' },
       ],
     },
     {
@@ -203,7 +255,7 @@ const t = da ? {
       eyebrow: 'Crew (Bemanding)',
       badge: 'On your computer only',
       title: '12-week crew planning — without sharing the plan.',
-      description: 'Assign carpenters, metalworkers, installers and project managers week by week across twelve weeks. Double bookings are flagged automatically, free headcount is tallied per week, and planned cash in and out stays strictly local.',
+      description: 'Assign your people and project managers week by week across twelve weeks. Double bookings are flagged automatically, free headcount is tallied per week, and planned cash in and out stays strictly local.',
       points: [
         { label: 'On two projects at once', detail: 'Double-booked people and weeks are flagged right on the row and summarized below.' },
         { label: 'Free & In/Out (DKK k)', detail: 'See who is free each week alongside expected weekly cash in and out from scheduled projects.' },
@@ -240,10 +292,10 @@ const t = da ? {
   tabsLabel: 'Project views', tabs: { overview: 'Overview', economic: 'From e-conomic', months: 'Month by month' },
   fictional: 'Example with fictional data. Not a real customer and not a live connection.',
   features: [
-    ['Project list & shortcuts', ['Every project in the portfolio on one list with status, budget bar and source badge.', 'Command search (⌘K), status filters and Excel or CSV export.']],
-    ['A project’s page', ['Key figures computed with exact øre arithmetic.', 'Where will we end up?: a forecast by one plain rule, with a verdict against the original budget and invoicing against work done.', 'From e-conomic: what is booked by cost type and invoiced, beside the e-conomic project card.']],
-    ['Plan and follow-up', ['A timeline aligned over combined monthly cashflow.', 'Staffing (Bemanding): a 12-week crew plan with double-booking checks, free counts and money per week.', 'To fix: one list of spreadsheet errors and missing pairs.']],
-    ['Platforms and data', ['Built for Mac (Apple Silicon & Intel). The Windows version is in testing: not yet signed and not yet tried on a real Windows PC.', 'Your budget sheets and crew plan stay on your own computer.', 'Ask AI sends only when you ask and have seen it: the Budgetark’s figures for one project, or from the project list for every project. Nothing from e-conomic until e-conomic has approved it.']],
+    ['Project list & export', ['Every project in the portfolio on one list with status, budget bar, source badge and phase, which can be narrowed to one phase.', 'Command search (⌘K), status filters and Excel or CSV export, for the list, the timeline and each project.']],
+    ['A project’s page', ['Key figures computed with exact øre arithmetic.', 'Where will we end up?: a forecast by one plain rule, with a verdict against the original budget and invoicing against work done.', 'From e-conomic, the Betalingsplan against e-conomic, Timer and Phase, beside the budget.']],
+    ['Plan and follow-up', ['A timeline over combined monthly cashflow, with the phase under each row.', 'Staffing (Bemanding): a 12-week crew plan with double-booking checks, free counts and money per week.', 'To fix: one list of spreadsheet errors and missing pairs.']],
+    ['Platforms and data', ['Built for Mac (Apple Silicon & Intel), signed and notarized. The Windows version is in testing: not yet signed and not yet tried on a real Windows PC.', 'Signed updates inside the app, installed only when you click. Your budget sheets, edits, phases and crew plan stay on your own computer.', 'Ask AI sends only when you ask and have seen it. Nothing from e-conomic until e-conomic has approved it.', 'A web version is on the way: the same app in the browser, with your data kept in your browser.']],
   ] as [string, string[]][],
   flowLabel: '02 / how it works', flowTitle: 'From the books and sheets to an overview, one way.',
   flowIntro: 'The figures travel one way: from e-conomic through Omnie Connect and from your own local Budgetark files — combined inside Omnie Project. Nothing is written back.',
@@ -267,7 +319,7 @@ const t = da ? {
       role: 'The overview',
       tag: 'Mac · Windows in testing',
       text: 'The desktop app combines live e-conomic figures with your local budget sheets in memory to compute forecasts, timelines and crew cashflow.',
-      detail: 'Budget sheets and crew plans stay locally on your computer.',
+      detail: 'Budget sheets, edits, phases and crew plans stay locally on your computer.',
     },
   ] as FlowStep[],
   connectLabel: '03 / Omnie Connect', connectTitle: 'Reads from e-conomic. Never writes.',
@@ -282,14 +334,16 @@ const t = da ? {
   faqs: [
     ['Can I log in or connect e-conomic here?', 'No. This is a product page with no login. It does not connect to e-conomic and processes no accounting data. The connection is made from inside Omnie Project, through Omnie Connect.'],
     ['Can Omnie change anything in our books?', 'No. Omnie Connect only reads. It never writes to the books, reads only when someone asks, and keeps no accounting data.'],
-    ['Where do our budgets and crew plan live?', 'Your budget sheets and crew plan stay on your own computer. Ask AI sends something only when you ask a question and have seen exactly what will be sent: the app’s fixed instructions to the model, the question and the Budgetark’s figures (number, name, status and amounts) for one project when you ask from its page, or for every project when you ask from the project list. A provider on the internet gets them only with the organization’s consent. Nothing read from e-conomic goes to any AI model, not even one on your computer, until e-conomic has approved that use; the crew plan is never sent.'],
-    ['Which computers does Omnie Project run on?', 'Omnie Project is for Mac (Apple Silicon and Intel). A Windows version (x64) is in testing: it is not yet signed and not yet tried on a real Windows PC. The interface supports both Danish and English, with dark and light themes.'],
-    ['Can we get Omnie Project yet?', 'Not yet. Omnie Project is in pilot with a first customer and in development. There is no public release or public access from this site yet.'],
+    ['Where do our budgets and crew plan live?', 'Your budget sheets, your edits to the budgets, the projects’ phases and the crew plan stay on your own computer, in files of their own. The Budgetark is never written to. Ask AI sends something only when you ask a question and have seen exactly what will be sent: the app’s fixed instructions to the model, the question and the Budgetark’s figures (number, name, status and amounts) for one project when you ask from its page, or for every project when you ask from the project list. A provider on the internet gets them only with the organization’s consent. Nothing read from e-conomic goes to any AI model, not even one on your computer, until e-conomic has approved that use; the crew plan is never sent.'],
+    ['Which computers does Omnie Project run on?', 'Omnie Project is for Mac (Apple Silicon and Intel), signed and notarized. A Windows version (x64) is in testing: it is not yet signed and not yet tried on a real Windows PC. The interface supports both Danish and English, and starts in the light theme, with a dark theme beside it.'],
+    ['Does the app update itself?', 'Yes, with signed updates. Omnie looks for a newer version at most once a day and shows it as a small card. Nothing downloads or installs until you click, and an update installs only if it is signed with Omnie’s update key. The check carries nothing about your projects or figures, and it can be turned off in the settings.'],
+    ['Can we get Omnie Project yet?', 'Not from this site. Omnie Project is in pilot with a first customer and in development. There is no download here.'],
+    ['Is there a web version?', 'A web version is on the way: the same app in the browser, with your data kept in your browser. It is not available yet, and there is no date.'],
     ['What are the figures on this page?', 'An example with fictional data, calculated the way Omnie Project does. It is not a real customer’s finances.'],
     ['What about the earlier Omnie apps?', 'The earlier development and editing tools are no longer developed as Omnie, and say nothing about what Omnie Project and Omnie Connect do.'],
   ],
   closingLabel: 'omnie / budgets and books', closing: ['the budget and the books.', 'one place.'],
-  closingText: 'Omnie Project is in pilot with a first customer and in development — for Mac, with Windows in testing. There is no public release yet.',
+  closingText: 'Omnie Project is in pilot with a first customer and in development — for Mac, with Windows in testing. A web version is on the way. There is no download here.',
   back: 'Back to top', skip: 'Skip to content', navigation: 'Primary',
 };
 
@@ -345,14 +399,14 @@ const h2 = 'mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-balance md
 const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm:text-lg';
 ---
 <Omnie lang={da ? 'da' : 'en'} skipLabel={t.skip} navLabel={t.navigation} alternates={alternates}>
-  <!-- Hero: the drafting grid and the white eight-tentacle mark -->
+  <!-- Hero: the icon's halftone and the glass octopus, standing alone -->
   <section id="app-preview" class="relative overflow-hidden">
     <div class="omnie-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-[34rem]" aria-hidden="true"></div>
     <div class={cn(container, 'relative pt-14 pb-16 md:pt-20 lg:pt-24 lg:pb-24')}>
       <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
+        <Octopus className="omnie-mark-hero mb-4 size-32 sm:size-40" />
         <div class="mb-6 flex flex-wrap items-center justify-center gap-3">
-          <Octopus className="size-10 sm:size-12" />
-          <Badge variant="outline" className="bg-card text-muted-foreground h-auto max-w-full gap-2 px-3 py-1 font-normal whitespace-normal">
+          <Badge variant="outline" className="glass text-muted-foreground h-auto max-w-full gap-2 rounded-full px-3 py-1 font-normal whitespace-normal">
             <span class="bg-signal size-1.5 shrink-0 rounded-full" aria-hidden="true"></span>{t.status}
           </Badge>
         </div>
@@ -373,7 +427,7 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
         <ul class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-border/80 pt-5 font-mono text-xs text-muted-foreground">
           {t.specStrip.map(spec => (
             <li class="inline-flex items-center gap-2">
-              <Curl className="h-2 w-auto opacity-80" />
+              <Bead />
               <span>{spec}</span>
             </li>
           ))}
@@ -402,18 +456,18 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
         <p class="text-muted-foreground mt-3 max-w-2xl text-sm leading-relaxed sm:text-base"><Keep text={t.calcIntro} /></p>
 
         <figure class="omnie-window bg-card mt-8 overflow-hidden rounded-2xl border" data-report-example>
-          <div class="bg-background/90 flex items-center gap-3 border-b px-4 py-2.5 text-sm">
+          <div class="bg-secondary flex items-center gap-3 border-b px-4 py-2.5 text-sm">
             <span class="hidden gap-1.5 sm:flex" aria-hidden="true">
-              <i class="size-2.5 rounded-full bg-[#3a3a40]"></i>
-              <i class="size-2.5 rounded-full bg-[#3a3a40]"></i>
-              <i class="size-2.5 rounded-full bg-[#3a3a40]"></i>
+              <i class="bg-muted-foreground/30 size-2.5 rounded-full"></i>
+              <i class="bg-muted-foreground/30 size-2.5 rounded-full"></i>
+              <i class="bg-muted-foreground/30 size-2.5 rounded-full"></i>
             </span>
-            <span class="flex items-center gap-2 font-medium"><Octopus className="size-4" />Omnie Project</span>
+            <span class="flex items-center gap-2 font-medium"><Octopus className="size-5" />Omnie Project</span>
             <Badge variant="outline" className="text-muted-foreground ml-auto font-normal">{t.example}</Badge>
           </div>
           <ProjectExample client:visible view={view} />
-          <figcaption class="bg-background/80 text-muted-foreground flex items-center gap-2 border-t px-4 py-3 text-xs">
-            <Curl className="h-2 w-auto" />{t.fictional}
+          <figcaption class="bg-secondary text-muted-foreground flex items-center gap-2 border-t px-4 py-3 text-xs">
+            <Bead />{t.fictional}
           </figcaption>
         </figure>
       </div>
@@ -456,8 +510,8 @@ const intro = 'text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed sm
   <!-- Closing band -->
   <section class={cn(section, 'border-t-0 pt-0 md:pt-0')}>
     <div class={container}>
-      <div class="omnie-panel bg-card relative overflow-hidden rounded-2xl border px-6 py-12 sm:px-10 md:py-16">
-        <Octopus className="pointer-events-none absolute -right-12 -bottom-16 size-72 opacity-[0.04] md:size-96" />
+      <div class="omnie-panel relative overflow-hidden rounded-2xl border px-6 py-12 sm:px-10 md:py-16">
+        <Octopus className="pointer-events-none absolute -right-10 -bottom-16 size-64 opacity-25 md:size-96 md:opacity-40" />
         <Eyebrow>{t.closingLabel}</Eyebrow>
         <h2 class="mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">{t.closing[0]}<br />{t.closing[1]}</h2>
         <p class="text-muted-foreground mt-4 max-w-xl leading-relaxed"><Keep text={t.closingText} /></p>

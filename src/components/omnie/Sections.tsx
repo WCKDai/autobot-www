@@ -8,6 +8,7 @@ import {
   Check,
   FileSpreadsheet,
   KeyRound,
+  Receipt,
   Lock,
   Monitor,
   ShieldCheck,
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Curl, Octopus } from './Mark';
+import { Bead, Octopus } from './Mark';
 import { Keep } from './Keep';
 
 // The Omnie homepage's static sections. Rendered on the server only: no client directive, no JavaScript.
@@ -35,10 +36,10 @@ export function Questions({ label, questions }: { label: string; questions: Ques
       <p id="asks-label" className="text-muted-foreground mb-4 font-mono text-xs">{label}</p>
       <ul
         aria-labelledby="asks-label"
-        className="bg-border omnie-panel grid gap-px overflow-hidden rounded-xl border lg:grid-cols-5"
+        className="omnie-panel divide-border grid grid-cols-1 divide-y overflow-hidden rounded-xl border lg:grid-cols-5 lg:divide-x lg:divide-y-0"
       >
         {questions.map((item, index) => (
-          <li key={item.question} className="bg-card flex flex-col justify-between gap-4 p-5">
+          <li key={item.question} className="flex flex-col justify-between gap-4 p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground font-mono text-xs tabular-nums" aria-hidden="true">0{index + 1}</span>
               <span className="bg-muted text-muted-foreground rounded border px-1.5 py-0.5 font-mono text-[10px]">
@@ -112,7 +113,7 @@ export function Flow({ steps }: { steps: FlowStep[] }) {
 }
 
 export type ChapterItem = {
-  id: 'forecast' | 'timeline' | 'crew' | 'ask';
+  id: 'budget' | 'forecast' | 'payments' | 'timeline' | 'crew' | 'ask';
   eyebrow: string;
   badge: string;
   title: string;
@@ -121,7 +122,9 @@ export type ChapterItem = {
 };
 
 const CHAPTER_ICON = {
+  budget: FileSpreadsheet,
   forecast: TrendingDown,
+  payments: Receipt,
   timeline: CalendarRange,
   crew: Users,
   ask: Sparkles,
@@ -181,7 +184,7 @@ export function Features({ features }: { features: [string, string[]][] }) {
         const Icon = FEATURE_ICONS[index % FEATURE_ICONS.length];
         return (
           <Card key={heading} className="omnie-panel group relative gap-3 rounded-xl py-5">
-            <Curl className="text-muted-foreground absolute top-5 right-5 h-3 w-auto opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <Bead className="absolute top-5 right-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <CardHeader className="px-5">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />

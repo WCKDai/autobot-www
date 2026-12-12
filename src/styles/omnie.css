@@ -1,4 +1,5 @@
-/* omnie.dk and omnie.sh only: Tailwind CSS v4 and shadcn/ui's zinc dark theme, on the mark's own ground.
+/* omnie.dk and omnie.sh only: Tailwind CSS v4 and shadcn/ui on the app's glass world (omnieproject DESIGN.md, apps/desktop/src/index.css):
+   light by default, the same glass at night under prefers-color-scheme: dark, with no script.
    Imported by src/layouts/Omnie.astro alone; astro.config.mjs keeps it out of every other site's build. */
 @import "tailwindcss" source(none);
 @source "../layouts/Omnie.astro";
@@ -7,7 +8,7 @@
 @source "../components/ui";
 @source "../components/omnie";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @font-face {
   font-family: 'Inter';
@@ -24,32 +25,108 @@
   font-display: swap;
 }
 
-/* Monochrome like the logo: zinc neutrals, no accent colour. Hex values, so every token is plain sRGB. The ground is
-   the octopus's own paper (#0E0E10) and the foreground its ink (#F4F4F5). The two signals are the brand's states:
-   phthalo for "in pilot" and the state yellow for "!"; neither is ever text. */
+/* The glass world, from the app's tokens (apps/desktop/src/index.css). Light is where the page starts: a cool white
+   ground with daylight falling on it, clear glass panes, slate ink and deep glass blue for the one action, the
+   selection and the keyboard's ring. Night glass is the same system dark. Colour beyond that is status only (good,
+   warn, bad), always beside a word. Every text colour is 4.5:1 or more on the surfaces it sits on, in both themes
+   (scripts/omnie-browser.mjs measures it). Hex and rgba values, so every token is plain sRGB. */
 :root {
-  color-scheme: dark;
-  --radius: 0.625rem;
-  --background: #0e0e10;
-  --foreground: #f4f4f5;
-  --card: #131316;
-  --card-foreground: #f4f4f5;
-  --popover: #131316;
-  --popover-foreground: #f4f4f5;
-  --primary: #f4f4f5;
-  --primary-foreground: #18181b;
-  --secondary: #222226;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1a1a1e;
-  --muted-foreground: #a1a1aa;
-  --accent: #232327;
-  --accent-foreground: #f4f4f5;
-  --destructive: #ff6a47;
-  --border: #26262a;
-  --input: #303036;
-  --ring: #d4d4d8;
-  --signal: #2fb98a;
-  --warn: #e2c044;
+  color-scheme: light dark;
+  --radius: 0.75rem;
+  --background: #edf1f5;
+  --foreground: #17202b;
+  --card: #ffffff;
+  --card-foreground: #17202b;
+  --popover: #ffffff;
+  --popover-foreground: #17202b;
+  --primary: #284c76;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f6;
+  --secondary-foreground: #17202b;
+  --muted: #e6ecf2;
+  --muted-foreground: #4f5b69;
+  --accent: #e1e8f0;
+  --accent-foreground: #17202b;
+  --destructive: #bf3328;
+  --border: rgba(64, 86, 114, 0.18);
+  --input: #a3afbd;
+  --ring: #335f91;
+  --signal: #1b7a49;
+  --warn: #8f5708;
+  --blue-soft: rgba(51, 95, 145, 0.17);
+  /* Clear glass, the page's panes: a white top highlight, a hairline edge and a soft fall. */
+  --shadow: 0 1px 2px rgba(23, 32, 43, 0.05), 0 10px 24px -16px rgba(40, 62, 92, 0.22), inset 0 1px 0 #ffffff;
+  --sheen: linear-gradient(180deg, #ffffff 0%, #fafcfe 100%);
+  --ground-wash: radial-gradient(130% 60% at 62% -14%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 64%);
+  /* The icon's halftone, a fine field of dots. */
+  --dots: rgba(64, 86, 114, 0.4);
+  /* Liquid glass: frosted white the page shows through, blurred and a little richer in colour, with a lit rim. */
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-solid: #fbfcfd;
+  --glass-filter: blur(18px) saturate(170%);
+  --glass-rim-top: rgba(64, 86, 114, 0.2);
+  --glass-rim-left: rgba(64, 86, 114, 0.24);
+  --glass-rim-right: rgba(64, 86, 114, 0.3);
+  --glass-rim-bottom: rgba(64, 86, 114, 0.38);
+  --glass-rim-shadow: inset 0 1px 0 #ffffff, inset 1px 0 0 rgba(255, 255, 255, 0.75);
+  --glass-fall: 0 2px 4px rgba(23, 32, 43, 0.06), 0 18px 36px -14px rgba(32, 54, 84, 0.32);
+  /* A glass pill (the buttons): light from above, a white line along the top edge, a soft fall. */
+  --pill-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  --pill-sheen-hover: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.4) 100%);
+  --pill-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(23, 32, 43, 0.08), 0 3px 8px -4px rgba(40, 62, 92, 0.22);
+  --pill-primary-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 60%);
+  --pill-primary-sheen-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 60%);
+  --pill-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 1px 2px rgba(20, 40, 70, 0.22), 0 4px 10px -4px rgba(40, 76, 118, 0.45);
+  --bead: radial-gradient(circle at 32% 28%, #ffffff 0%, #cad1d9 55%, #98a4b2 100%);
+  --mark-shadow: drop-shadow(0 10px 18px rgba(40, 62, 92, 0.22));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c1016;
+    --foreground: #eef2f7;
+    --card: #121821;
+    --card-foreground: #eef2f7;
+    --popover: #141b24;
+    --popover-foreground: #eef2f7;
+    --primary: #c7d6e8;
+    --primary-foreground: #0c1016;
+    --secondary: #18202b;
+    --secondary-foreground: #eef2f7;
+    --muted: #18202b;
+    --muted-foreground: #98a4b3;
+    --accent: #1d2631;
+    --accent-foreground: #eef2f7;
+    --destructive: #f2766b;
+    --border: rgba(186, 204, 226, 0.13);
+    --input: #4a5a6c;
+    --ring: #a9c3e3;
+    --signal: #4fc88f;
+    --warn: #e9b44c;
+    --blue-soft: rgba(169, 195, 227, 0.22);
+    --shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(220, 232, 245, 0.06);
+    --sheen: linear-gradient(180deg, rgba(220, 232, 245, 0.03) 0%, rgba(220, 232, 245, 0) 45%);
+    --ground-wash: radial-gradient(130% 60% at 62% -14%, rgba(120, 152, 194, 0.11), rgba(0, 0, 0, 0) 64%);
+    --dots: rgba(186, 204, 226, 0.34);
+    /* Night glass: what is behind is dimmed rather than lifted; the rim's top is ice-bright. */
+    --glass: rgba(15, 20, 27, 0.7);
+    --glass-solid: #141b24;
+    --glass-filter: blur(30px) saturate(170%) brightness(0.85);
+    --glass-rim-top: rgba(220, 232, 245, 0.42);
+    --glass-rim-left: rgba(220, 232, 245, 0.22);
+    --glass-rim-right: rgba(150, 170, 195, 0.1);
+    --glass-rim-bottom: rgba(150, 170, 195, 0.07);
+    --glass-rim-shadow: inset 0 1px 0 rgba(220, 232, 245, 0.1), inset 1px 0 0 rgba(220, 232, 245, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+    --glass-fall: 0 20px 44px -16px rgba(0, 0, 0, 0.75);
+    --pill-sheen: linear-gradient(180deg, rgba(220, 232, 245, 0.08) 0%, rgba(220, 232, 245, 0) 100%);
+    --pill-sheen-hover: linear-gradient(180deg, rgba(220, 232, 245, 0.14) 0%, rgba(220, 232, 245, 0.03) 100%);
+    --pill-shadow: inset 0 1px 0 rgba(220, 232, 245, 0.1), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 10px -5px rgba(0, 0, 0, 0.6);
+    --pill-primary-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%);
+    --pill-primary-sheen-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.1) 60%);
+    --pill-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+    --bead: radial-gradient(circle at 32% 28%, #eef2f7 0%, #8fa4bc 55%, #4a5a6c 100%);
+    --mark-shadow: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+  }
 }
 
 @theme inline {
@@ -102,6 +179,9 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: 'cv11', 'ss01';
+    background-image: var(--ground-wash);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
   }
   /* Astro's slot wrappers take no box of their own. */
   astro-island, astro-slot, astro-static-slot {
@@ -118,31 +198,104 @@
     border-radius: 4px;
   }
   ::selection {
-    background: var(--foreground);
-    color: var(--background);
+    background: var(--blue-soft);
+    color: var(--foreground);
   }
 }
 
-/* The desktop app's quiet top-edge hairline sheen, for window frames and panels. */
+/* Clear glass, for the example's window: a white pane with a lit top edge and a soft fall below. Solid, never blurred:
+   the figures inside stay crisp. */
 .omnie-window {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 32px 80px -28px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(255, 255, 255, 0.03);
+  background-image: var(--sheen);
+  box-shadow: var(--shadow);
 }
 
+/* Liquid glass, the pane the page shows through (the sticky bar, the cards, the panels): frosted, blurred, a little
+   richer in colour, with a lit rim (bright top and left) and a soft fall. These rules are written outside the layers
+   on purpose, so they win over a component's own bg-card and shadow-sm; widths and radii stay the utilities'. Where
+   a browser can't blur, or the person asked for less transparency, the same pane is opaque. */
+.glass,
 .omnie-panel {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  background-color: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-color: var(--glass-rim-top) var(--glass-rim-right) var(--glass-rim-bottom) var(--glass-rim-left);
+  box-shadow: var(--glass-rim-shadow), var(--glass-fall);
+}
+.glass-bar {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-bottom-color: var(--glass-rim-bottom);
+  box-shadow: inset 0 1px 0 var(--glass-rim-top), 0 8px 24px -18px rgba(32, 54, 84, 0.4);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .omnie-panel, .glass-bar { background-color: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .omnie-panel, .glass-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--glass-solid);
+  }
+}
+@media (forced-colors: active) {
+  .glass, .omnie-panel, .glass-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
 }
 
-/* Quiet architectural drafting grid behind the hero stage (monochrome hairlines only). */
+/* A glass pill, the buttons: light falling from above and a white line along the top; pointed at, the light brightens;
+   pressed, it gives a little (none under reduced motion). The primary is deep glass blue under the same light. */
+.omnie-pill,
+.omnie-pill-primary {
+  background-image: var(--pill-sheen);
+  box-shadow: var(--pill-shadow);
+  transition-property: color, background-color, border-color, box-shadow, background-image, transform;
+  transition-duration: 150ms;
+}
+.omnie-pill-primary {
+  background-image: var(--pill-primary-sheen);
+  box-shadow: var(--pill-primary-shadow);
+}
+.omnie-pill:hover { background-image: var(--pill-sheen-hover); }
+.omnie-pill-primary:hover { background-image: var(--pill-primary-sheen-hover); }
+.omnie-pill:focus-visible, .omnie-pill-primary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.omnie-pill:active, .omnie-pill-primary:active { transform: translateY(0.5px) scale(0.985); }
+@media (forced-colors: active) {
+  .omnie-pill, .omnie-pill-primary { background-image: none; box-shadow: none; }
+}
+
+/* The marker bead: a drop of glass in the icon's greys. */
+.omnie-bead {
+  background-image: var(--bead);
+}
+@media (forced-colors: active) {
+  .omnie-bead { background: CanvasText; }
+}
+
+/* The standalone glass octopus in the hero: it sits on the page with a soft fall of its own. */
+.omnie-mark-hero {
+  filter: var(--mark-shadow);
+}
+
+/* The icon's halftone behind the hero stage: a fine field of dots, fading out downward (monochrome, quiet). */
 .omnie-drafting-grid {
-  background-image:
-    linear-gradient(to right, rgba(244, 244, 245, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 244, 245, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  background-image: radial-gradient(circle, var(--dots) 0.8px, transparent 1.15px);
+  background-size: 6px 6px;
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 50%, transparent 100%);
+}
+@media (forced-colors: active) {
+  .omnie-drafting-grid { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
