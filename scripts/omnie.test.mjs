@@ -43,9 +43,11 @@ for (const [key, domain, language] of [['omnie', 'omnie.sh', 'en'], ['omnie-dk',
       : ['Budgetark', 'Betalingsplan', 'Timer', 'timeline', 'Bemanding', 'Excel', 'CSV', 'signed updates', 'signed and notarized', 'Windows in testing', 'Web version on the way', 'on your own computer']) {
       assert(html.toLowerCase().includes(word.toLowerCase()), `${key} says "${word}"`);
     }
-    // The web version is promised as nothing more than the same app in the browser, with no date.
-    assert.match(html, language === 'da' ? /den samme app i browseren, med data gemt i jeres browser/ : /the same app in the browser, with your data kept in your browser/);
-    assert.match(html, language === 'da' ? /ikke tilgængelig endnu, og der er ingen dato/ : /not available yet, and there is no date/);
+    // The web version is promised as nothing more than that it is on the way, with no date and no feature.
+    assert.match(html, language === 'da' ? /Webversion på vej\. Den er ikke tilgængelig endnu, og der er ingen dato\./ : /A web version is on the way\. It isn’t available yet, and there’s no date\./);
+    assert.doesNotMatch(html, /gemt i jeres browser|kept in your browser/);
+    // Phases are merged but not released (CHANGELOG Unreleased): the page says they are coming, never that they exist.
+    assert.match(html, language === 'da' ? /Faser fra tilbud til garanti kommer i næste version/ : /Project phases, from quote to warranty, are coming in the next version/);
     for (const [lang, host] of [['da', 'omnie.dk'], ['en', 'omnie.sh'], ['x-default', 'omnie.sh']]) {
       assert.match(html, new RegExp(`hreflang="${lang}" href="https://${host}/"`));
     }

@@ -74,7 +74,7 @@ JetBrains Mono), the favicons, and three rows of half blocks beside a terminal h
   glass under `prefers-color-scheme: dark`, liquid glass on the bar and panels with opaque fallbacks for
   `prefers-reduced-transparency` and no `backdrop-filter`, and the page's one image is the octopus (no screenshots).
   The Omnie homepage is the family's one shadcn/ui page: 1 px borders and cards, Inter for reading and the mono for labels.
-- The symbol is the only ornament. No illustration, mascots, halftones, gradients or glows.
+- On the other family sites the symbol is the only ornament: no illustration, mascots, halftones, gradients or glows. Omnie's pages are the exception and follow the app's glass world (frosted glass, soft light, the icon's halftone), with no illustration or mascot beyond the octopus.
 
 ## Neutrals and states
 
